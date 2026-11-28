@@ -1,0 +1,9 @@
+[project]
+name = "jwme"
+version = "0.1.0"
+description = "John Williams Music Engine — musical-language workbench (M1, synthetic fixture)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

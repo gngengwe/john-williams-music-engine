@@ -1,0 +1,1673 @@
+{
+  "schema_version": "0.1",
+  "project_id": "synthetic-demo-01",
+  "revision": 0,
+  "title": "Synthetic eight-bar demonstration",
+  "subtitle": "Handoff-authored educational fixture — not John Williams music",
+  "sources": [
+    {
+      "id": "src-synthetic-01",
+      "kind": "synthetic_fixture",
+      "title": "Synthetic eight-bar demonstration melody",
+      "composer_attribution": "Authored for the handoff as a synthetic fixture; not John Williams music; not checked for uniqueness against existing compositions",
+      "arrangement_notes": "Melody plus fixture-defined block-chord accompaniment voicings",
+      "source_format": "canonical fixture JSON (built by fixtures/build_synthetic_fixture.py)",
+      "provenance": "JOHN_WILLIAMS_MUSIC_ENGINE_CLI_HANDOFF.md §6.1",
+      "content_hash": "sha256:85e026a1935381f82a38e73c8dedcfd9194ac6ba16d65c90d965dfa569e093be",
+      "selected_part": "melody",
+      "selected_span": {
+        "start": "0",
+        "end": "32"
+      },
+      "modifications": [],
+      "usage": {
+        "redistribution": "project-internal fixture",
+        "training_eligibility": "unknown"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "melody",
+      "name": "Melody",
+      "role": "melody",
+      "origin": "fixture_defined"
+    },
+    {
+      "id": "accompaniment",
+      "name": "Accompaniment (block chords)",
+      "role": "accompaniment",
+      "origin": "fixture_defined",
+      "note": "Fixture-defined playback voicings; a rendering of the supplied chords, not an orchestration."
+    }
+  ],
+  "passage": {
+    "length_q": "32",
+    "meter": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "tempo_qpm": 96,
+    "measure_map": [
+      {
+        "label": "1",
+        "span": {
+          "start": "0",
+          "end": "4"
+        }
+      },
+      {
+        "label": "2",
+        "span": {
+          "start": "4",
+          "end": "8"
+        }
+      },
+      {
+        "label": "3",
+        "span": {
+          "start": "8",
+          "end": "12"
+        }
+      },
+      {
+        "label": "4",
+        "span": {
+          "start": "12",
+          "end": "16"
+        }
+      },
+      {
+        "label": "5",
+        "span": {
+          "start": "16",
+          "end": "20"
+        }
+      },
+      {
+        "label": "6",
+        "span": {
+          "start": "20",
+          "end": "24"
+        }
+      },
+      {
+        "label": "7",
+        "span": {
+          "start": "24",
+          "end": "28"
+        }
+      },
+      {
+        "label": "8",
+        "span": {
+          "start": "28",
+          "end": "32"
+        }
+      }
+    ],
+    "voicings": {
+      "C": {
+        "root": "C",
+        "quality": "major",
+        "midi": [
+          48,
+          52,
+          55
+        ],
+        "names": [
+          "C3",
+          "E3",
+          "G3"
+        ],
+        "origin": "fixture_defined"
+      },
+      "G": {
+        "root": "G",
+        "quality": "major",
+        "midi": [
+          43,
+          47,
+          50
+        ],
+        "names": [
+          "G2",
+          "B2",
+          "D3"
+        ],
+        "origin": "fixture_defined"
+      },
+      "G7": {
+        "root": "G",
+        "quality": "dominant_seventh",
+        "midi": [
+          43,
+          47,
+          50,
+          53
+        ],
+        "names": [
+          "G2",
+          "B2",
+          "D3",
+          "F3"
+        ],
+        "origin": "fixture_defined"
+      },
+      "F": {
+        "root": "F",
+        "quality": "major",
+        "midi": [
+          41,
+          45,
+          48
+        ],
+        "names": [
+          "F2",
+          "A2",
+          "C3"
+        ],
+        "origin": "fixture_defined"
+      },
+      "Dm7": {
+        "root": "D",
+        "quality": "minor_seventh",
+        "midi": [
+          50,
+          53,
+          57,
+          60
+        ],
+        "names": [
+          "D3",
+          "F3",
+          "A3",
+          "C4"
+        ],
+        "origin": "fixture_defined"
+      }
+    }
+  },
+  "versions": [
+    {
+      "id": "A",
+      "label": "A — original (final chord C)",
+      "parent_id": null,
+      "created_at_revision": 0,
+      "variation": null,
+      "events": [
+        {
+          "id": "m1n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "0",
+          "duration_q": "1",
+          "sounding_midi": 60,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m1n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "1",
+          "duration_q": "1",
+          "sounding_midi": 64,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m1n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "2",
+          "duration_q": "2",
+          "sounding_midi": 67,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a1n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "0",
+          "duration_q": "4",
+          "sounding_midi": 48,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a1n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "0",
+          "duration_q": "4",
+          "sounding_midi": 52,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a1n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "0",
+          "duration_q": "4",
+          "sounding_midi": 55,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "1",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m2n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "4",
+          "duration_q": "1",
+          "sounding_midi": 69,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m2n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "5",
+          "duration_q": "1",
+          "sounding_midi": 67,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m2n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "6",
+          "duration_q": "2",
+          "sounding_midi": 62,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a2n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "4",
+          "duration_q": "4",
+          "sounding_midi": 43,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a2n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "4",
+          "duration_q": "4",
+          "sounding_midi": 47,
+          "written_pitch": {
+            "step": "B",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a2n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "4",
+          "duration_q": "4",
+          "sounding_midi": 50,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "2",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m3n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "8",
+          "duration_q": "1",
+          "sounding_midi": 60,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m3n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "9",
+          "duration_q": "1",
+          "sounding_midi": 64,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m3n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "10",
+          "duration_q": "2",
+          "sounding_midi": 67,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a3n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "8",
+          "duration_q": "4",
+          "sounding_midi": 48,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a3n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "8",
+          "duration_q": "4",
+          "sounding_midi": 52,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a3n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "8",
+          "duration_q": "4",
+          "sounding_midi": 55,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "3",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m4n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "12",
+          "duration_q": "1",
+          "sounding_midi": 69,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m4n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "13",
+          "duration_q": "1",
+          "sounding_midi": 67,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m4n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "14",
+          "duration_q": "1",
+          "sounding_midi": 62,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m4n4",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "15",
+          "duration_q": "1",
+          "sounding_midi": 59,
+          "written_pitch": {
+            "step": "B",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "3"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a4n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "12",
+          "duration_q": "4",
+          "sounding_midi": 43,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a4n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "12",
+          "duration_q": "4",
+          "sounding_midi": 47,
+          "written_pitch": {
+            "step": "B",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a4n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "12",
+          "duration_q": "4",
+          "sounding_midi": 50,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a4n4",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "12",
+          "duration_q": "4",
+          "sounding_midi": 53,
+          "written_pitch": {
+            "step": "F",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "4",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m5n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "16",
+          "duration_q": "1",
+          "sounding_midi": 65,
+          "written_pitch": {
+            "step": "F",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m5n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "17",
+          "duration_q": "1",
+          "sounding_midi": 69,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m5n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "18",
+          "duration_q": "2",
+          "sounding_midi": 72,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a5n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "16",
+          "duration_q": "4",
+          "sounding_midi": 41,
+          "written_pitch": {
+            "step": "F",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a5n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "16",
+          "duration_q": "4",
+          "sounding_midi": 45,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a5n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "16",
+          "duration_q": "4",
+          "sounding_midi": 48,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "5",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m6n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "20",
+          "duration_q": "1",
+          "sounding_midi": 76,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m6n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "21",
+          "duration_q": "1",
+          "sounding_midi": 74,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m6n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "22",
+          "duration_q": "2",
+          "sounding_midi": 69,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a6n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "20",
+          "duration_q": "4",
+          "sounding_midi": 50,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a6n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "20",
+          "duration_q": "4",
+          "sounding_midi": 53,
+          "written_pitch": {
+            "step": "F",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a6n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "20",
+          "duration_q": "4",
+          "sounding_midi": 57,
+          "written_pitch": {
+            "step": "A",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a6n4",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "20",
+          "duration_q": "4",
+          "sounding_midi": 60,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "6",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m7n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "24",
+          "duration_q": "1",
+          "sounding_midi": 74,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m7n2",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "25",
+          "duration_q": "1",
+          "sounding_midi": 72,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "1"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m7n3",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "26",
+          "duration_q": "1",
+          "sounding_midi": 71,
+          "written_pitch": {
+            "step": "B",
+            "alter": 0,
+            "octave": 4
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "2"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m7n4",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "27",
+          "duration_q": "1",
+          "sounding_midi": 74,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "3"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a7n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "24",
+          "duration_q": "4",
+          "sounding_midi": 43,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a7n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "24",
+          "duration_q": "4",
+          "sounding_midi": 47,
+          "written_pitch": {
+            "step": "B",
+            "alter": 0,
+            "octave": 2
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a7n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "24",
+          "duration_q": "4",
+          "sounding_midi": 50,
+          "written_pitch": {
+            "step": "D",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a7n4",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "24",
+          "duration_q": "4",
+          "sounding_midi": 53,
+          "written_pitch": {
+            "step": "F",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.2771,
+          "source_locator": {
+            "measure_label": "7",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "m8n1",
+          "kind": "note",
+          "part_id": "melody",
+          "voice_id": "1",
+          "onset_q": "28",
+          "duration_q": "4",
+          "sounding_midi": 72,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 5
+          },
+          "velocity": 0.8,
+          "source_locator": {
+            "measure_label": "8",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a8n1",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "28",
+          "duration_q": "4",
+          "sounding_midi": 48,
+          "written_pitch": {
+            "step": "C",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "8",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a8n2",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "28",
+          "duration_q": "4",
+          "sounding_midi": 52,
+          "written_pitch": {
+            "step": "E",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "8",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        },
+        {
+          "id": "a8n3",
+          "kind": "note",
+          "part_id": "accompaniment",
+          "voice_id": "1",
+          "onset_q": "28",
+          "duration_q": "4",
+          "sounding_midi": 55,
+          "written_pitch": {
+            "step": "G",
+            "alter": 0,
+            "octave": 3
+          },
+          "velocity": 0.32,
+          "source_locator": {
+            "measure_label": "8",
+            "offset_in_measure_q": "0"
+          },
+          "origin": "fixture_defined"
+        }
+      ],
+      "contexts": [
+        {
+          "id": "key-1",
+          "kind": "key",
+          "span": {
+            "start": "0",
+            "end": "32"
+          },
+          "value": {
+            "tonic": "C",
+            "mode": "major"
+          },
+          "origin": "fixture_defined",
+          "supplied_by": "handoff §6.1 declared context (not inferred)"
+        },
+        {
+          "id": "meter-1",
+          "kind": "meter",
+          "span": {
+            "start": "0",
+            "end": "32"
+          },
+          "value": {
+            "numerator": 4,
+            "denominator": 4
+          },
+          "origin": "fixture_defined",
+          "supplied_by": "handoff §6.1"
+        },
+        {
+          "id": "tempo-1",
+          "kind": "tempo",
+          "span": {
+            "start": "0",
+            "end": "32"
+          },
+          "value": {
+            "qpm": 96
+          },
+          "origin": "fixture_defined",
+          "supplied_by": "handoff §6.1"
+        },
+        {
+          "id": "chord-bar1",
+          "kind": "chord",
+          "span": {
+            "start": "0",
+            "end": "4"
+          },
+          "value": {
+            "symbol": "C",
+            "root": "C",
+            "quality": "major"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a1n1",
+            "a1n2",
+            "a1n3"
+          ]
+        },
+        {
+          "id": "chord-bar2",
+          "kind": "chord",
+          "span": {
+            "start": "4",
+            "end": "8"
+          },
+          "value": {
+            "symbol": "G",
+            "root": "G",
+            "quality": "major"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a2n1",
+            "a2n2",
+            "a2n3"
+          ]
+        },
+        {
+          "id": "chord-bar3",
+          "kind": "chord",
+          "span": {
+            "start": "8",
+            "end": "12"
+          },
+          "value": {
+            "symbol": "C",
+            "root": "C",
+            "quality": "major"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a3n1",
+            "a3n2",
+            "a3n3"
+          ]
+        },
+        {
+          "id": "chord-bar4",
+          "kind": "chord",
+          "span": {
+            "start": "12",
+            "end": "16"
+          },
+          "value": {
+            "symbol": "G7",
+            "root": "G",
+            "quality": "dominant_seventh"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a4n1",
+            "a4n2",
+            "a4n3",
+            "a4n4"
+          ]
+        },
+        {
+          "id": "chord-bar5",
+          "kind": "chord",
+          "span": {
+            "start": "16",
+            "end": "20"
+          },
+          "value": {
+            "symbol": "F",
+            "root": "F",
+            "quality": "major"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a5n1",
+            "a5n2",
+            "a5n3"
+          ]
+        },
+        {
+          "id": "chord-bar6",
+          "kind": "chord",
+          "span": {
+            "start": "20",
+            "end": "24"
+          },
+          "value": {
+            "symbol": "Dm7",
+            "root": "D",
+            "quality": "minor_seventh"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a6n1",
+            "a6n2",
+            "a6n3",
+            "a6n4"
+          ]
+        },
+        {
+          "id": "chord-bar7",
+          "kind": "chord",
+          "span": {
+            "start": "24",
+            "end": "28"
+          },
+          "value": {
+            "symbol": "G7",
+            "root": "G",
+            "quality": "dominant_seventh"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a7n1",
+            "a7n2",
+            "a7n3",
+            "a7n4"
+          ]
+        },
+        {
+          "id": "chord-bar8",
+          "kind": "chord",
+          "span": {
+            "start": "28",
+            "end": "32"
+          },
+          "value": {
+            "symbol": "C",
+            "root": "C",
+            "quality": "major"
+          },
+          "origin": "fixture_defined",
+          "review_status": "unreviewed",
+          "supplied_by": "handoff §6.1 supplied chord",
+          "realized_event_ids": [
+            "a8n1",
+            "a8n2",
+            "a8n3"
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "id": "phrase-1",
+          "label": "Bars 1–2",
+          "span": {
+            "start": "0",
+            "end": "8"
+          },
+          "boundary_origin": "fixture_defined"
+        },
+        {
+          "id": "phrase-2",
+          "label": "Bars 3–4",
+          "span": {
+            "start": "8",
+            "end": "16"
+          },
+          "boundary_origin": "fixture_defined"
+        },
+        {
+          "id": "phrase-3",
+          "label": "Bars 5–6",
+          "span": {
+            "start": "16",
+            "end": "24"
+          },
+          "boundary_origin": "fixture_defined"
+        },
+        {
+          "id": "phrase-4",
+          "label": "Bars 7–8",
+          "span": {
+            "start": "24",
+            "end": "32"
+          },
+          "boundary_origin": "fixture_defined"
+        }
+      ],
+      "interpretations": [
+        {
+          "id": "gesture-1",
+          "phrase_id": "phrase-1",
+          "label": "introduce_and_continue",
+          "description": "Bar 1 outlines the supplied C chord upward; bar 2 moves in a different direction over G, so the idea is stated and then carried on rather than repeated.",
+          "observation_ids": [
+            "obs-chord-outline-bar1",
+            "obs-cmp-bar1-bar2",
+            "obs-chordpos-m2n1@chord-bar2"
+          ],
+          "relations": [],
+          "origin": "handoff_authored",
+          "alternative_readings": [
+            {
+              "id": "alt-1-reply",
+              "label": "statement_and_reply",
+              "description": "Hear bar 2 as a reply to bar 1 rather than its continuation.",
+              "origin": "handoff_authored"
+            }
+          ]
+        },
+        {
+          "id": "gesture-2",
+          "phrase_id": "phrase-2",
+          "label": "revisit_and_remain_open",
+          "description": "The opening bar returns exactly, but the ending changes: D4 is shortened and B3 is added over G7. B3 is a chord member yet scale degree 7, so the phrase stays open.",
+          "observation_ids": [
+            "obs-cmp-bar1-bar3",
+            "obs-cmp-bar2-bar4",
+            "obs-phrase-ending-phrase-2",
+            "obs-chordpos-m4n4@chord-bar4",
+            "obs-degree-m4n4"
+          ],
+          "relations": [
+            {
+              "type": "repeats",
+              "target_phrase_id": "phrase-1",
+              "feature": "bar 1 returns exactly as bar 3"
+            },
+            {
+              "type": "answers",
+              "target_phrase_id": "phrase-1",
+              "feature": "changed ending: B3 over G7 instead of a held D4"
+            }
+          ],
+          "origin": "handoff_authored",
+          "alternative_readings": []
+        },
+        {
+          "id": "gesture-3",
+          "phrase_id": "phrase-3",
+          "label": "develop_familiar_material_higher",
+          "description": "The opening shape returns transposed up five semitones, and the following bar carries bar 2's shape up seven semitones to the passage's highest pitch, E5.",
+          "observation_ids": [
+            "obs-cmp-bar1-bar5",
+            "obs-cmp-bar2-bar6",
+            "obs-register-peak",
+            "obs-phrase-register-phrase-3"
+          ],
+          "relations": [
+            {
+              "type": "develops",
+              "target_phrase_id": "phrase-1",
+              "feature": "register: same shapes placed higher"
+            }
+          ],
+          "origin": "handoff_authored",
+          "alternative_readings": [
+            {
+              "id": "alt-3-contrast",
+              "label": "contrast_in_new_register",
+              "description": "Contrast through a familiar shape in a new register.",
+              "origin": "handoff_authored"
+            }
+          ]
+        },
+        {
+          "id": "gesture-4",
+          "phrase_id": "phrase-4",
+          "label": "arrive_and_settle",
+          "description": "After ii7–V7 in bars 6–7, the final bar moves to the tonic chord and the melody holds C5 (scale degree 1, chord root) for the whole bar, supporting an arrival reading.",
+          "observation_ids": [
+            "obs-harmony-motion-bar7-bar8",
+            "obs-phrase-ending-phrase-4",
+            "obs-chordpos-m8n1@chord-bar8",
+            "obs-degree-m8n1",
+            "obs-nct-m7n2"
+          ],
+          "relations": [
+            {
+              "type": "continues",
+              "target_phrase_id": "phrase-3",
+              "feature": "descends from the bar-6 peak toward C5"
+            }
+          ],
+          "origin": "handoff_authored",
+          "alternative_readings": [
+            {
+              "id": "alt-4-open",
+              "label": "remain_open",
+              "description": "If the final harmony stays on the dominant, the held C5 sits outside the chord and the ending reads as unresolved rather than arrived.",
+              "suggested_clause_text": "We are nearly there, but I still have something to say.",
+              "origin": "handoff_authored"
+            }
+          ]
+        }
+      ],
+      "narratives": [
+        {
+          "id": "reading-demo-a",
+          "title": "Authored demonstration reading",
+          "mode": "musical_metaphor",
+          "origin": "handoff_authored",
+          "clauses": [
+            {
+              "id": "c1",
+              "text": "Let me show you where we can go.",
+              "interpretation_ids": [
+                "gesture-1"
+              ],
+              "refers_back_to": [],
+              "origin": "handoff_authored",
+              "history": [
+                {
+                  "text": "Let me show you where we can go.",
+                  "origin": "handoff_authored",
+                  "revision": 0,
+                  "note": "handoff §6.4 authored demonstration reading"
+                }
+              ]
+            },
+            {
+              "id": "c2",
+              "text": "You recognize the idea now, although we have not quite found our footing.",
+              "interpretation_ids": [
+                "gesture-2"
+              ],
+              "refers_back_to": [
+                "c1"
+              ],
+              "origin": "handoff_authored",
+              "history": [
+                {
+                  "text": "You recognize the idea now, although we have not quite found our footing.",
+                  "origin": "handoff_authored",
+                  "revision": 0,
+                  "note": "handoff §6.4 authored demonstration reading"
+                }
+              ]
+            },
+            {
+              "id": "c3",
+              "text": "Let’s try it from a new place and reach a little further.",
+              "interpretation_ids": [
+                "gesture-3"
+              ],
+              "refers_back_to": [
+                "c1",
+                "c2"
+              ],
+              "origin": "handoff_authored",
+              "history": [
+                {
+                  "text": "Let’s try it from a new place and reach a little further.",
+                  "origin": "handoff_authored",
+                  "revision": 0,
+                  "note": "handoff §6.4 authored demonstration reading"
+                }
+              ]
+            },
+            {
+              "id": "c4",
+              "text": "There—we’ve arrived.",
+              "interpretation_ids": [
+                "gesture-4"
+              ],
+              "refers_back_to": [
+                "c3"
+              ],
+              "origin": "handoff_authored",
+              "history": [
+                {
+                  "text": "There—we’ve arrived.",
+                  "origin": "handoff_authored",
+                  "revision": 0,
+                  "note": "handoff §6.4 authored demonstration reading"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "active_narrative_id": "reading-demo-a"
+    }
+  ],
+  "active_version_id": "A",
+  "notes": [
+    "Phrase boundaries are manually seeded by the fixture, not automatically detected.",
+    "The paragraph and gesture labels are handoff-authored demonstration annotations."
+  ]
+}
