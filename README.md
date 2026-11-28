@@ -10,7 +10,7 @@ Hedwig's Theme) are waiting on source files; see [docs/WILLIAMS_SOURCES.md](docs
 No model has been trained, no Williams analysis has been done, and the app does not claim to translate
 music into English.
 
-- **Hosted demo:** https://jwme.ngengwe.com. This is a static build: the engine computed the analysis ahead of time, and your edits are saved in your browser.
+- **Hosted demo:** https://jwme-3ee.pages.dev (custom domain https://jwme.ngengwe.com once its DNS record is added). This is a static build: the engine computed the analysis ahead of time, and your edits are saved in your browser.
 - **Full local workbench:** every feature, with edits saved as versioned JSON on disk.
 
 ## Run it locally (Windows, macOS, Linux)

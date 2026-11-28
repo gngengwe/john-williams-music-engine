@@ -233,8 +233,9 @@ try {
   await page.click("text=Save wording");
   await page.waitForSelector("[data-testid=saved-note]");
   await page.click("text=I reviewed it — keep this interpretation");
-  await page.waitForFunction(() => document.querySelector("[data-testid=interpretation]")?.getAttribute("data-status") === "current");
-  check("mark-reviewed clears the review flag in B", true);
+  const reviewed = await page.waitForFunction(() => document.querySelector("[data-testid=interpretation]")?.getAttribute("data-status") === "current",
+    null, { timeout: 5000 }).then(() => true, () => false);
+  check("mark-reviewed clears the review flag in B", reviewed && !(await page.$eval("[data-clause-id=c4]", (e) => e.classList.contains("stale"))));
 
   // Back to A: edit a clause and a phrase boundary; then reload.
   await page.click("[data-version=A]");

@@ -10,3 +10,4 @@ web/dist-static/
 web/.wrangler/
 .env
 *.local
+*.tsbuildinfo

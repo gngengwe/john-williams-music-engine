@@ -10,8 +10,8 @@ import type { PayloadT } from "./types";
 import { ApiError } from "./apiError";
 
 const KEY = "jwme-static-v1";
-type Stored = { base: "initial" | "with_b"; payload: PayloadT };
-let snapshot: { initial: PayloadT; with_b: PayloadT } | null = null;
+type Stored = { base: "initial" | "with_b"; payload: PayloadT; stamp?: string };
+let snapshot: { initial: PayloadT; with_b: PayloadT; generated_at: string } | null = null;
 
 async function snap() {
   if (!snapshot) {
@@ -24,11 +24,19 @@ async function snap() {
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 async function current(): Promise<Stored> {
+  const s = await snap();
   const raw = localStorage.getItem(KEY);
   if (raw) {
     try { return JSON.parse(raw); } catch { /* fall through */ }
   }
-  return { base: "initial", payload: clone((await snap()).initial) };
+  return { base: "initial", payload: clone(s.initial), stamp: s.generated_at };
+}
+
+/** True when this browser's saved edits were made against an older demo build. */
+export async function staticSnapshotOutdated(): Promise<boolean> {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return false;
+  try { return JSON.parse(raw).stamp !== (await snap()).generated_at; } catch { return true; }
 }
 
 function save(s: Stored, kind: string, summary: string): PayloadT {
@@ -121,7 +129,7 @@ export const staticApi = {
     next.project.versions[1].active_narrative_id = a.active_narrative_id;
     next.project.revision = s.payload.project.revision;
     next.history = s.payload.history;
-    return save({ base: "with_b", payload: next }, "variation", "replace_harmony 28–32 → G7 as version B (precomputed by the engine)");
+    return save({ base: "with_b", payload: next, stamp: s.stamp }, "variation", "replace_harmony 28–32 → G7 as version B (precomputed by the engine)");
   },
 
   revert: async () => { throw new ApiError(422, "revert", "Revision restore is available in the local engine. Use Reset to start over."); },

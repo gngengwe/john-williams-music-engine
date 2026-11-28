@@ -54,13 +54,14 @@ export interface TriggerLog {
 
 export function makeSynths(destination?: Tone.InputNode) {
   const melodyBus = new Tone.Volume(-4);
-  const accBus = new Tone.Volume(-8);
+  const accBus = new Tone.Volume(-7);
   const melody = new Tone.PolySynth(Tone.Synth, {
     oscillator: { type: "triangle" },
     envelope: { attack: 0.01, decay: 0.12, sustain: 0.55, release: 0.35 },
   }).connect(melodyBus);
   const acc = new Tone.PolySynth(Tone.Synth, {
-    oscillator: { type: "sine" },
+    // Triangle (odd overtones) so low chords stay audible on small speakers.
+    oscillator: { type: "triangle" },
     envelope: { attack: 0.02, decay: 0.3, sustain: 0.7, release: 0.5 },
   }).connect(accBus);
   melody.maxPolyphony = 16;

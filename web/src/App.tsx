@@ -9,6 +9,7 @@ import { Compare } from "./components/Compare";
 import { ContextPanel } from "./components/ContextPanel";
 import { ORIGIN_LABEL, positionLabel } from "./labels";
 import { HeroContour, LogoMark } from "./components/Brand";
+import { staticSnapshotOutdated } from "./staticApi";
 
 const player = new Player();
 
@@ -27,6 +28,8 @@ export default function App() {
   const [highlightObs, setHighlightObs] = useState<string | null>(null);
   const [, force] = useState(0);
   const [pos, setPos] = useState(0);
+  const [outdated, setOutdated] = useState(false);
+  useEffect(() => { if (api.isStatic) staticSnapshotOutdated().then(setOutdated); }, [data?.project.revision]);
   const raf = useRef<number>(0);
 
   const load = useCallback(async () => {
@@ -173,6 +176,10 @@ export default function App() {
         <p className="static-note" data-testid="static-note">Hosted demo: every musical fact on this page was computed ahead of time by the
           Python engine. Your wording edits, readings and review marks are saved in this browser only. Re-segmenting phrases and
           correcting the key need the local engine (see the README on GitHub).</p>
+      )}
+      {api.isStatic && outdated && (
+        <p className="static-note" data-testid="outdated-note">The demo has been updated since you saved edits in this browser.
+          You are seeing your saved copy. Use “Reset demo” under Details to load the new version (this clears your browser edits).</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
 
