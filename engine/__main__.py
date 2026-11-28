@@ -34,6 +34,15 @@ def main(argv: list[str] | None = None) -> int:
     im.add_argument("--composer", default="unknown")
     im.add_argument("--provenance", default="")
     im.add_argument("--annotations", default=None, help="optional authored annotations JSON")
+    im.add_argument("--measures", default=None, help="measure range, e.g. 9-16")
+    im.add_argument("--catalog", default="", help="catalog target id, e.g. jw-raiders-march")
+    im.add_argument("--redistribution", default="unknown", choices=["unknown", "not_allowed", "allowed"],
+                    help="may this source be committed/published? Williams scores: not_allowed")
+    ca = sub.add_parser("catalog", help="list Williams targets and comparison passages with their status")
+    ca.add_argument("--data-dir", default=None)
+    bc = sub.add_parser("build-comparison", help="build comparison passages from the music21 corpus")
+    bc.add_argument("target", nargs="?", default="all")
+    bc.add_argument("--data-dir", default=None)
     im.add_argument("--data-dir", default=None)
     sn = sub.add_parser("snapshot", help="write the precomputed payloads used by the static (Cloudflare Pages) build")
     sn.add_argument("--out", default="web/public/snapshot.json")
@@ -66,12 +75,34 @@ def main(argv: list[str] | None = None) -> int:
                       f"voices {','.join(p['voices'])}{', chord symbols' if p['has_chord_symbols'] else ''}")
             return 0
         pid = args.id or path.stem.lower().replace(" ", "-")
+        mr = tuple(int(x) for x in args.measures.split("-", 1)) if args.measures else None
         project = import_musicxml(data, path.name, args.part, pid, title=args.title,
-                                  composer_attribution=args.composer, provenance=args.provenance)
+                                  composer_attribution=args.composer, provenance=args.provenance,
+                                  measure_range=mr, catalog_id=args.catalog, redistribution=args.redistribution)
         if args.annotations:
             apply_annotations(project, json.loads(Path(args.annotations).read_text(encoding="utf-8")))
         ProjectStore(args.data_dir).create(project, summary=f"imported {path.name}")
         print(f"created project {pid}: " + "; ".join(project.notes))
+        return 0
+
+    if args.cmd in ("catalog", "build-comparison"):
+        from .catalog import build_comparison, catalog_status, load_catalog
+
+        store = ProjectStore(args.data_dir)
+        if args.cmd == "build-comparison":
+            ids = [t["id"] for t in load_catalog()["comparison"]] if args.target == "all" else [args.target]
+            for tid in ids:
+                p = build_comparison(store, tid)
+                print(f"{tid}: {p.title} — {len([e for e in p.versions[0].events if e.part_id == 'melody'])} melody events")
+            return 0
+        cat = catalog_status(store)
+        print("John Williams validation targets (sources must be supplied; stay private):")
+        for t in sorted(cat["williams"], key=lambda x: x["priority"]):
+            st = ", ".join(x["project_id"] for x in t["projects"]) or "source needed"
+            print(f"  {t['priority']:>2}. {t['title']} — {t['work']} ({t['year']}): {st}")
+        print("Comparison passages (public-domain compositions, music21 corpus):")
+        for t in cat["comparison"]:
+            print(f"  - {t['title']} — {t['composer']}: {t['status']}")
         return 0
 
     project = instantiate_from_fixture(FIXTURES_DIR / "synthetic-demo-01.json")

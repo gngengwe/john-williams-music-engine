@@ -60,14 +60,19 @@ Without the browser:
    - Chord symbols become chord regions with block-chord playback.
    - Each limitation found during import is listed in the passage's notes.
 7. **Any harmony edit.** Pick any chord region and a replacement chord. The A/B comparison, constraint checks and review flags work on every passage.
-8. **Export.** Download the project JSON, or MusicXML of any version: melody, measures, key, meter, tempo and chord symbols. The round trip is tested.
+8. **John Williams targets (M3 groundwork).** Ten Williams themes are catalogued with the questions each will test, and **no notes** are included.
+   - **Import score…** brings in a score you obtained legitimately. It stays private: it is never committed or published.
+   - **Build** creates public-domain comparison passages from music21's corpus.
+   - **Passage profiles** compare every passage on defined measures.
+   - See [docs/WILLIAMS_SOURCES.md](docs/WILLIAMS_SOURCES.md).
+9. **Export.** Download the project JSON, or MusicXML of any version: melody, measures, key, meter, tempo and chord symbols. The round trip is tested.
 
 ## Tests and verification
 
 ```bash
-.venv/Scripts/python -m pytest -q                    # 25 checks: invariants, A/B, staleness, transposition, import/export, API
+.venv/Scripts/python -m pytest -q                    # 32 checks: invariants, A/B, staleness, transposition, import/export, API
 cd web && npm run verify:browser                     # 53 checks (M1 loop) in headless Edge/Chrome against the real server
-cd web && npm run verify:m2                          # 24 checks (picker, import, generic A/B, key proposals, readings)
+cd web && npm run verify:m2                          # 31 checks (picker, import, generic A/B, key proposals, readings, Williams catalog)
 cd web && npm run build:static && npm run verify:static   # the hosted build
 ```
 

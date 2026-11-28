@@ -21,7 +21,8 @@
       },
       "modifications": [],
       "usage": {
-        "redistribution": "project-internal fixture",
+        "redistribution": "allowed",
+        "redistribution_basis": "authored for this project (handoff fixture)",
         "training_eligibility": "unknown"
       }
     }

@@ -142,4 +142,7 @@ export const staticApi = {
   exportXmlUrl: () => "",
   inspectImport: async () => { throw new ApiError(422, "import", "Import needs the local engine."); },
   doImport: async () => { throw new ApiError(422, "import", "Import needs the local engine."); },
+  catalog: async () => { throw new ApiError(422, "catalog", "The catalog needs the local engine."); },
+  buildTarget: async () => { throw new ApiError(422, "catalog", "Needs the local engine."); },
+  profiles: async () => { throw new ApiError(422, "profiles", "Needs the local engine."); },
 };

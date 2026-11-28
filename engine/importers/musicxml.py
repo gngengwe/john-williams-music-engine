@@ -102,28 +102,72 @@ def inspect_musicxml(data: bytes, filename: str) -> dict:
 
 def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str, title: str | None = None,
                     composer_attribution: str = "unknown", provenance: str = "", source_kind: str = "lead_sheet",
-                    voice: str | None = None) -> Project:
+                    voice: str | None = None, measure_range: tuple[int, int] | None = None,
+                    catalog_id: str = "", redistribution: str = "unknown") -> Project:
     score = _parse(data, filename)
+    return import_score(score, filename, "sha256:" + hashlib.sha256(data).hexdigest(), part_index, project_id,
+                        title=title, composer_attribution=composer_attribution, provenance=provenance,
+                        source_kind=source_kind, voice=voice, measure_range=measure_range, catalog_id=catalog_id,
+                        redistribution=redistribution, raw=data,
+                        source_format="MusicXML (.mxl)" if filename.lower().endswith(".mxl") else "MusicXML")
+
+
+def import_corpus(corpus_path: str, part_index: int, project_id: str, measure_range: tuple[int, int] | None = None,
+                  **kw: Any) -> Project:
+    """Import a passage from music21's bundled corpus (comparison material).
+    Files stay inside the music21 install; nothing is copied into this repo."""
+    from music21 import corpus
+
+    try:
+        path = corpus.getWork(corpus_path)
+    except Exception:
+        raise ImportError_("corpus_path", f"not in the music21 corpus: {corpus_path}") from None
+    raw = Path(path).read_bytes()
+    score = corpus.parse(corpus_path)
+    if not hasattr(score, "parts") or not len(score.parts):
+        raise ImportError_("corpus_path", "corpus item has no parts (it may be an opus; choose a single work)")
+    return import_score(score, Path(path).name, "sha256:" + hashlib.sha256(raw).hexdigest(), part_index, project_id,
+                        measure_range=measure_range, raw=raw if Path(path).suffix in (".xml", ".musicxml") else None,
+                        source_format=f"music21 corpus ({Path(path).suffix.lstrip('.')})", **kw)
+
+
+def import_score(score, filename: str, digest: str, part_index: int, project_id: str, title: str | None = None,
+                 composer_attribution: str = "unknown", provenance: str = "", source_kind: str = "lead_sheet",
+                 voice: str | None = None, measure_range: tuple[int, int] | None = None, catalog_id: str = "",
+                 redistribution: str = "unknown", raw: bytes | None = None, source_format: str = "MusicXML") -> Project:
+    from music21 import key as m21key
+
     if not (0 <= part_index < len(score.parts)):
         raise ImportError_("part_index", f"choose a part between 0 and {len(score.parts) - 1}")
     part = score.parts[part_index]
     warnings: list[str] = []
-    measures = list(part.getElementsByClass("Measure"))
+    all_measures = list(part.getElementsByClass("Measure"))
+    measures = all_measures
+    if measure_range:
+        a, b = measure_range
+        measures = [m for m in all_measures if m.number is not None and a <= m.number <= b]
+        if not measures:
+            raise ImportError_("measure_range", f"no measures numbered {a}–{b} in the selected part")
+        warnings.append(f"Selected span: measures {a}–{b} of {len(all_measures)}; offsets start at measure {measures[0].number}.")
     if not measures:
         raise ImportError_("part_index", "selected part has no measures")
+    # Offsets are always read relative to the selected part: later music21
+    # calls (e.g. part.measures for key analysis) can re-site measure objects.
+    moff = lambda m: _q(m.getOffsetBySite(part))  # noqa: E731
+    base_off = moff(measures[0])
 
     # ---- measure map, pickups ------------------------------------------
     measure_map = []
     for m in measures:
-        start = _q(m.offset)
+        start = moff(m) - base_off
         dur = _q(m.duration.quarterLength)
         measure_map.append({"label": str(m.measureNumberWithSuffix() if hasattr(m, "measureNumberWithSuffix") else m.number),
                             "span": {"start": format_q(start), "end": format_q(start + dur)}})
     first = measures[0]
     if getattr(first, "paddingLeft", 0):
         warnings.append(f"Pickup measure {measure_map[0]['label']} ({format_q(_q(first.duration.quarterLength))} q) kept; offsets start at the pickup.")
-    length = _q(measures[-1].offset) + _q(measures[-1].duration.quarterLength)
-    if part.recurse().getElementsByClass("RepeatMark") or part.recurse().getElementsByClass("Repeat"):
+    length = moff(measures[-1]) + _q(measures[-1].duration.quarterLength) - base_off
+    if any(m.recurse().getElementsByClass("RepeatMark") or m.recurse().getElementsByClass("Repeat") for m in measures):
         warnings.append("Repeat signs found: events are kept in written order (repeats are not expanded).")
 
     # ---- transposition (written vs sounding) ------------------------------
@@ -147,7 +191,7 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
         if chosen_voice is not None:
             vs = [v for v in m.getElementsByClass("Voice") if str(v.id) == chosen_voice]
             container = vs[0] if vs else m
-        m_start = _q(m.offset)
+        m_start = moff(m) - base_off
         for el in container.notesAndRests:
             if el.duration.isGrace:
                 skipped_grace += 1
@@ -184,18 +228,28 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
 
     # ---- key --------------------------------------------------------------
     contexts: list[dict] = []
-    keys = list(part.recurse().getElementsByClass("Key"))
-    ksigs = list(part.recurse().getElementsByClass("KeySignature"))
+    first_m = measures[0]
+
+    def in_span(cls):
+        found = [x for m in measures for x in m.recurse().getElementsByClass(cls)]
+        ctx = first_m.getContextByClass(cls)
+        return ([ctx] if ctx is not None and (not found or found[0] is not ctx) and moff(first_m) > 0 else []) + found
+
+    ksigs = in_span("KeySignature")
+    ts = in_span("TimeSignature")   # gathered now, before any analysis re-sites the measures
+    keys = [k for k in ksigs if isinstance(k, m21key.Key)]
     key_value = None
     alternatives: list[dict] = []
     key_origin = "source_notated"
-    if keys and getattr(keys[0], "mode", None) in ("major", "minor") and _has_mode_element(data):
+    if keys and keys[0] is ksigs[0] and getattr(keys[0], "mode", None) in ("major", "minor") \
+            and (raw is None or _has_mode_element(raw)):
         k = keys[0]
         key_value = {"tonic": k.tonic.name.replace("-", "b"), "mode": k.mode}
     else:
         key_origin = "computed"
         try:
-            est = part.analyze("key")
+            est = part.measures(measures[0].number, measures[-1].number).analyze("key") if measure_range \
+                else part.analyze("key")
             cands = [est] + list(getattr(est, "alternateInterpretations", [])[:3])
             alternatives = [{"tonic": c.tonic.name.replace("-", "b"), "mode": c.mode,
                              "score": round(float(c.correlationCoefficient), 3),
@@ -205,20 +259,22 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
             pass
         sig = f" (key signature: {ksigs[0].sharps:+d} sharps)" if ksigs else ""
         warnings.append(f"Key mode not declared in the source{sig}: key left unknown; proposals listed, not applied.")
-    if len(keys) > 1 or len(ksigs) > 1:
+    if len({(k.sharps, getattr(k, "mode", None)) for k in ksigs}) > 1:
         warnings.append("Key changes found: only the first key is used for M2 analysis.")
     contexts.append({"id": "key-1", "kind": "key", "span": {"start": "0", "end": format_q(length)},
                      "value": key_value, "origin": "source_notated" if key_value else key_origin,
                      "supplied_by": filename, "alternatives": alternatives})
 
     # ---- meter / tempo ------------------------------------------------------
-    ts = list(part.recurse().getElementsByClass("TimeSignature"))
     meter = {"numerator": ts[0].numerator, "denominator": ts[0].denominator} if ts else None
     if len({(t.numerator, t.denominator) for t in ts}) > 1:
         warnings.append("Meter changes found: measure map follows the source; beat labels use each measure's length.")
     contexts.append({"id": "meter-1", "kind": "meter", "span": {"start": "0", "end": format_q(length)},
                      "value": meter, "origin": "source_notated", "supplied_by": filename})
-    mms = list(score.recurse().getElementsByClass("MetronomeMark"))
+    mms = [x for x in score.recurse().getElementsByClass("MetronomeMark")
+           if _q(x.getOffsetInHierarchy(score)) <= moff(measures[-1])] if measure_range else \
+        list(score.recurse().getElementsByClass("MetronomeMark"))
+    mms = mms[-1:] if measure_range else mms
     if mms and mms[0].getQuarterBPM():
         qpm, tempo_origin = float(mms[0].getQuarterBPM()), "source_notated"
     else:
@@ -229,10 +285,9 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
 
     # ---- chord symbols → regions + playback voicings ------------------------
     symbols = []
-    for cs in part.recurse().getElementsByClass("ChordSymbol"):
-        m = cs.getContextByClass("Measure")
-        off = _q(m.offset) + _q(cs.offset) if m is not None else _q(cs.getOffsetInHierarchy(part))
-        symbols.append((off, cs))
+    for m in measures:
+        for cs in m.recurse().getElementsByClass("ChordSymbol"):
+            symbols.append((moff(m) - base_off + _q(cs.getOffsetInHierarchy(m)), cs))
     symbols.sort(key=lambda t: t[0])
     voicings: dict[str, dict] = {}
     if not symbols:
@@ -278,8 +333,9 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
                          "realized_event_ids": acc_ids})
 
     phrases = propose_phrases(events, measure_map, length)
-    digest = hashlib.sha256(data).hexdigest()
     md = score.metadata
+    if redistribution not in ("allowed", "not_allowed", "unknown"):
+        raise ImportError_("redistribution", "redistribution must be allowed, not_allowed or unknown")
     proj = {
         "schema_version": SCHEMA_VERSION, "project_id": project_id, "revision": 0,
         "title": title or (md.title if md and md.title else Path(filename).stem),
@@ -288,12 +344,14 @@ def import_musicxml(data: bytes, filename: str, part_index: int, project_id: str
             "id": "src-1", "kind": source_kind, "title": title or Path(filename).stem,
             "composer_attribution": composer_attribution,
             "arrangement_notes": f"Part {part_index}: {part.partName or ''}".strip(),
-            "source_format": "MusicXML (.mxl)" if filename.lower().endswith(".mxl") else "MusicXML",
+            "source_format": source_format,
             "provenance": provenance or f"local file {Path(filename).name}",
-            "content_hash": "sha256:" + digest, "selected_part": str(part_index),
+            "content_hash": digest, "selected_part": str(part_index),
             "selected_span": {"start": "0", "end": format_q(length)},
+            "selected_measures": f"{measure_map[0]['label']}–{measure_map[-1]['label']}",
             "modifications": warnings,
-            "usage": {"redistribution": "unknown", "training_eligibility": "unknown"},
+            "usage": {"redistribution": redistribution, "training_eligibility": "unknown"},
+            "catalog_id": catalog_id,
         }],
         "parts": [
             {"id": "melody", "name": part.partName or "Melody", "role": "melody", "origin": "source_notated"},

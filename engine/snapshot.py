@@ -24,7 +24,10 @@ def _payload(project, history) -> dict:
 
 
 def build_snapshot() -> dict:
+    from .catalog import assert_publishable
+
     base = instantiate_from_fixture(FIXTURES_DIR / "synthetic-demo-01.json")
+    assert_publishable(base)  # the hosted site may only carry redistributable sources
     h0 = [{"revision": 0, "at": "fixture", "kind": "create", "summary": "created from fixture"}]
     with_b = copy.deepcopy(base)
     with_b.versions.append(apply_replace_harmony(with_b, "A", {"start": "28", "end": "32"}, {"symbol": "G7"}))

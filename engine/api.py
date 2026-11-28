@@ -50,6 +50,10 @@ class ImportBody(BaseModel):
     composer_attribution: str = "unknown"
     provenance: str = ""
     source_kind: str = "lead_sheet"
+    measure_from: int | None = None
+    measure_to: int | None = None
+    catalog_id: str = ""
+    redistribution: str = "unknown"
 
 
 class RevisionBody(BaseModel):
@@ -152,6 +156,28 @@ def create_app(store: ProjectStore | None = None) -> FastAPI:
             raise _err(409, "base_revision", str(e))
         return payload(project_id)
 
+    @app.get("/api/catalog")
+    def catalog():
+        from .catalog import catalog_status
+        return catalog_status(store)
+
+    @app.get("/api/profiles")
+    def passage_profiles():
+        from .profiles import profiles
+        return profiles([store.load(m["project_id"]) for m in store.list()])
+
+    @app.post("/api/catalog/{target_id}/build")
+    def build_target(target_id: str):
+        from .catalog import build_comparison
+        from .importers.musicxml import ImportError_
+        try:
+            p = build_comparison(store, target_id)
+        except KeyError:
+            raise _err(404, "target_id", f"{target_id} is not a buildable comparison target")
+        except ImportError_ as e:
+            raise _err(422, e.field, e.message)
+        return payload(p.project_id)
+
     @app.post("/api/import")
     def import_source(body: ImportBody):
         """Without part_index: inspect and list parts. With it: create the project."""
@@ -177,10 +203,16 @@ def create_app(store: ProjectStore | None = None) -> FastAPI:
             while store.exists(pid):
                 pid = f"{base}-{n}"
                 n += 1
+            mr = None
+            if body.measure_from is not None or body.measure_to is not None:
+                if body.measure_from is None or body.measure_to is None or body.measure_from > body.measure_to:
+                    raise ImportError_("measure_range", "give both first and last measure numbers, first ≤ last")
+                mr = (body.measure_from, body.measure_to)
             project = import_musicxml(data, name, body.part_index, pid, title=body.title,
                                       composer_attribution=body.composer_attribution,
                                       provenance=body.provenance or f"uploaded file {name}",
-                                      source_kind=body.source_kind)
+                                      source_kind=body.source_kind, measure_range=mr,
+                                      catalog_id=body.catalog_id, redistribution=body.redistribution)
         except ImportError_ as e:
             raise _err(422, e.field, e.message)
         except ValidationError as e:

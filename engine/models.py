@@ -162,7 +162,11 @@ class Source(Strict):
     selected_part: str = ""
     selected_span: Optional[Span] = None
     modifications: list[str] = Field(default_factory=list)
+    # usage.redistribution: "allowed" | "not_allowed" | "unknown". Only
+    # "allowed" may be committed to the public repo or published.
     usage: dict[str, str] = Field(default_factory=dict)
+    catalog_id: str = ""
+    selected_measures: str = ""
 
 
 class Phrase(Strict):

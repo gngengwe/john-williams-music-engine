@@ -250,7 +250,8 @@ def build() -> dict:
             "selected_part": "melody",
             "selected_span": {"start": "0", "end": "32"},
             "modifications": [],
-            "usage": {"redistribution": "project-internal fixture", "training_eligibility": "unknown"},
+            "usage": {"redistribution": "allowed", "redistribution_basis": "authored for this project (handoff fixture)",
+                      "training_eligibility": "unknown"},
         }],
         "parts": [
             {"id": "melody", "name": "Melody", "role": "melody", "origin": "fixture_defined"},

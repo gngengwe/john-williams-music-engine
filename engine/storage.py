@@ -86,7 +86,10 @@ class ProjectStore:
                 pj = d / "project.json"
                 if pj.exists():
                     p = Project.model_validate_json(pj.read_text(encoding="utf-8"))
-                    out.append({"project_id": p.project_id, "title": p.title, "revision": p.revision})
+                    out.append({"project_id": p.project_id, "title": p.title, "revision": p.revision,
+                                "publishable": bool(p.sources) and all(s.usage.get("redistribution") == "allowed"
+                                                                       for s in p.sources),
+                                "catalog_id": next((s.catalog_id for s in p.sources if s.catalog_id), "")})
         return out
 
     def exists(self, project_id: str) -> bool:
@@ -164,7 +167,8 @@ EXAMPLES = [
      "title": "Ode to Joy — theme, 8 bars", "composer_attribution": "Ludwig van Beethoven (public domain melody); "
      "harmonization added for this project", "source_kind": "manual_entry",
      "provenance": "fixtures/musicxml/ode-to-joy-8.musicxml (entered by hand for this project)",
-     "annotations": "musicxml/ode-to-joy-8.annotations.json"},
+     "annotations": "musicxml/ode-to-joy-8.annotations.json", "redistribution": "allowed",
+     "redistribution_basis": "public-domain melody (1824); encoding and harmonization made for this project"},
 ]
 
 
@@ -202,7 +206,10 @@ def build_example(example: dict) -> Project:
     path = FIXTURES_DIR / example["file"]
     project = import_musicxml(path.read_bytes(), path.name, example["part_index"], example["project_id"],
                               title=example["title"], composer_attribution=example["composer_attribution"],
-                              provenance=example["provenance"], source_kind=example["source_kind"])
+                              provenance=example["provenance"], source_kind=example["source_kind"],
+                              redistribution=example.get("redistribution", "unknown"))
+    if example.get("redistribution_basis"):
+        project.sources[0].usage["redistribution_basis"] = example["redistribution_basis"]
     if example.get("annotations"):
         apply_annotations(project, json.loads((FIXTURES_DIR / example["annotations"]).read_text(encoding="utf-8")))
     return project

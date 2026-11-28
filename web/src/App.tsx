@@ -11,14 +11,17 @@ import { ORIGIN_LABEL, positionLabel } from "./labels";
 import { HeroContour, LogoMark } from "./components/Brand";
 import { staticSnapshotOutdated } from "./staticApi";
 import { ImportPanel } from "./components/ImportPanel";
+import { CatalogPanel } from "./components/CatalogPanel";
 
 const player = new Player();
 
 export default function App() {
   const initialPid = () => (!api.isStatic && location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : DEFAULT_PROJECT);
   const [projectId, setProjectId] = useState<string>(initialPid);
-  const [projects, setProjects] = useState<{ project_id: string; title: string }[]>([]);
+  const [projects, setProjects] = useState<{ project_id: string; title: string; publishable?: boolean }[]>([]);
   const [showImport, setShowImport] = useState(false);
+  const [importTarget, setImportTarget] = useState<{ id: string; title: string } | null>(null);
+  const [showCatalog, setShowCatalog] = useState(false);
   const [data, setData] = useState<PayloadT | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,21 +39,21 @@ export default function App() {
   const [outdated, setOutdated] = useState(false);
   useEffect(() => { if (api.isStatic) staticSnapshotOutdated().then(setOutdated); }, [data?.project.revision]);
   const raf = useRef<number>(0);
+  const loadedPid = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const d = await api.load(projectId);
-      setData((prev) => {
-        if (!prev || prev.project.project_id !== d.project.project_id) {
-          // switching passage: reset view state
-          player.reset();
-          setListenId("A");
-          setPhraseId(d.project.versions[0].phrases[0]?.id ?? null);
-          setMode(d.project.versions[0].narratives.length ? "metaphor" : "structural");
-          setDrafts(null);
-        }
-        return d;
-      });
+      if (loadedPid.current !== d.project.project_id) {
+        // switching passage: reset playback and view state (outside any state updater)
+        loadedPid.current = d.project.project_id;
+        player.reset();
+        setListenId("A");
+        setPhraseId(d.project.versions[0].phrases[0]?.id ?? null);
+        setMode(d.project.versions[0].narratives.length ? "metaphor" : "structural");
+        setDrafts(null);
+      }
+      setData(d);
       setListenId((cur) => (d.project.versions.some((v) => v.id === cur) ? cur : d.project.active_version_id));
       setError(null);
     } catch (e) {
@@ -197,10 +200,11 @@ export default function App() {
               <label className="ghost-label">Passage{" "}
                 <select value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="project-picker" aria-label="Passage">
                   {(projects.length ? projects : [{ project_id: projectId, title: project.title }]).map((x) => (
-                    <option key={x.project_id} value={x.project_id}>{x.title}</option>))}
+                    <option key={x.project_id} value={x.project_id}>{"publishable" in x && x.publishable === false ? "🔒 " : ""}{x.title}</option>))}
                 </select>
               </label>
-              <button className="ghost" onClick={() => setShowImport((x) => !x)} data-testid="open-import">Import MusicXML…</button>
+              <button className="ghost" onClick={() => { setImportTarget(null); setShowImport((x) => !x); }} data-testid="open-import">Import MusicXML…</button>
+              <button className="ghost" onClick={() => setShowCatalog((x) => !x)} data-testid="open-catalog">Williams targets &amp; comparisons</button>
             </div>
           )}
           <p className="tagline">Hear a passage as a connected sequence of musical actions, inspect the evidence behind each reading, change one musical decision, and hear what changes.</p>
@@ -220,8 +224,15 @@ export default function App() {
           You are seeing your saved copy. Use “Reset demo” under Details to load the new version (this clears your browser edits).</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      {showImport && <ImportPanel onClose={() => setShowImport(false)}
+      {showCatalog && <CatalogPanel refreshKey={projects.length} onClose={() => setShowCatalog(false)}
+        onOpen={(id) => { setShowCatalog(false); setProjectId(id); }}
+        onImportFor={(t) => { setImportTarget(t); setShowImport(true); setShowCatalog(false); }} />}
+      {showImport && <ImportPanel key={importTarget?.id ?? "plain"} target={importTarget} onClose={() => setShowImport(false)}
         onImported={(d) => { setShowImport(false); setData(null); setProjectId(d.project.project_id); }} />}
+      {project.sources.some((s) => s.usage?.redistribution !== "allowed") && (
+        <p className="private-note" data-testid="private-note">🔒 Private source ({project.sources.map((s) => s.usage?.redistribution ?? "unknown").join(", ")}):
+          this passage stays on this computer. It is never committed to GitHub or published to the hosted site.</p>
+      )}
       {project.notes.length > 0 && project.versions[0].events.some((e) => e.origin === "source_notated") && (
         <details className="panel import-notes">
           <summary>Import notes for this passage ({project.notes.length})</summary>

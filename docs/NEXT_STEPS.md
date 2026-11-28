@@ -28,6 +28,12 @@ non-Williams MusicXML passage. Do not start M3 until the workflow has survived a
   - Bounded MusicXML export with a tested round trip, and measure-map position labels.
 - OpenArt is registered as a user-scope MCP server.
 
+## Williams groundwork (2026-11-27, later session)
+- Ten-target catalog (no notes), guided private import, and measure-range import.
+- Comparison set built from the music21 corpus, and passage profiles.
+- The publishability rule is enforced by tests and the snapshot.
+- **Blocked on George:** legitimate source files for targets 1–3 (Close Encounters signal, Raiders paragraph, Hedwig's Theme).
+
 ## Still open (quick)
 - Mechanical phrasing in the structural account (fixed templates).
 - Transposition is not yet offered in the UI.

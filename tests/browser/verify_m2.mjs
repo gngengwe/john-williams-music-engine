@@ -49,7 +49,7 @@ try {
   check("Ode reading: 2 clauses, labelled as written by Claude", clauses.length === 2 &&
     (await page.textContent(".reading-meta")).includes("authored by Claude"));
   await page.click("[data-clause-id=c2]");
-  await sleep(300);
+  await page.waitForFunction(() => window.__jwme.request()?.spanStart === 16, null, { timeout: 5000 }).catch(() => {});
   const ev = await page.textContent("[data-testid=evidence]");
   check("phrase 2 evidence: bars 5–7 repeat 1–3 and bar 8 = bar 4 −2", ev.includes("Bar 8 = bar 4 transposed down 2 semitones")
     && ev.includes("for the first 12 notes"));
@@ -113,6 +113,38 @@ try {
   check("reload stays on the imported passage", (await page.evaluate(() => location.hash)) === "#import-features");
   const xml = await (await fetch(URL + "api/projects/import-features/export.musicxml")).text();
   check("MusicXML export available for the imported passage", xml.includes("<score-partwise"));
+  // ---- Williams targets, private import, comparison set, profiles -----------
+  await page.click("[data-testid=open-catalog]");
+  await page.waitForSelector("[data-testid=catalog]");
+  const needed = await page.$$eval("[data-target^='jw-'] .badge.warn", (els) => els.length);
+  check("catalog lists 10 Williams targets, all 'source needed'", needed === 10, String(needed));
+  await page.click("[data-testid=build-all]");
+  await page.waitForFunction(() => !document.querySelector("[data-testid=build-all]"), null, { timeout: 120000 });
+  await page.waitForFunction(() => document.querySelectorAll("[data-testid=profiles] tbody tr").length >= 7, null, { timeout: 30000 });
+  const profRows = await page.$$eval("[data-testid=profiles] tbody tr", (els) => els.map((e) => e.textContent));
+  check("profiles table shows demo, Ode and 4 comparison passages", profRows.length >= 7, `${profRows.length} rows`);
+  check("comparison passages are marked private (🔒)", profRows.filter((r) => r.includes("🔒")).length >= 4);
+  // guided import for a Williams target (a stand-in file; the flow is what is tested)
+  await page.click("[data-import-for=jw-close-encounters-signal]");
+  await page.waitForSelector("[data-testid=import-panel]");
+  await page.setInputFiles("[data-testid=import-file]", join(ROOT, "fixtures/musicxml/import-features.musicxml"));
+  await page.waitForSelector("[data-part='0']");
+  check("target import warns about copyright and defaults to private",
+    (await page.textContent("[data-testid=import-panel]")).includes("copyrighted") &&
+    (await page.inputValue("[data-testid=redistribution]")) === "not_allowed");
+  await page.check("[data-part='0']");
+  await page.fill("[data-testid=m-from]", "1");
+  await page.fill("[data-testid=m-to]", "2");
+  await page.click("[data-testid=import-run]");
+  await page.waitForSelector("[data-testid=private-note]");
+  check("imported target passage shows the private-source banner", (await page.textContent("[data-testid=private-note]")).includes("never committed"));
+  const pos0 = await page.$$eval("[data-phrase-id]", (els) => els.length);
+  check("measure-range import loaded (bars 1–2)", (await page.textContent(".roll")).includes("D7") && pos0 >= 1);
+  await page.click("[data-testid=open-catalog]");
+  await page.waitForSelector("[data-target=jw-close-encounters-signal] button.link");
+  check("catalog shows the target as imported (locked)", (await page.textContent("[data-target=jw-close-encounters-signal]")).includes("🔒"));
+  await page.screenshot({ path: join(SHOT_DIR, "jwme-catalog.png"), fullPage: true });
+
   check("no console errors", errors.length === 0, errors.slice(0, 2).join(" | "));
 } catch (e) {
   check("script completed", false, String(e?.stack || e));
