@@ -161,3 +161,18 @@ code { font-size: .78rem; background: #f1efe8; padding: 0 4px; border-radius: 3p
 .bound { display: block; font-size: .86rem; margin: 4px 0; }
 .details pre { font-size: .75rem; background: #f6f5f1; padding: 8px; overflow: auto; }
 .history { font-size: .8rem; }
+.badge.o-assistant_authored { background: var(--authored-soft); color: var(--authored); }
+.picker { margin-top: 10px; }
+.ghost-label { color: #d6deec; font-size: .86rem; }
+.ghost-label select { margin-left: 4px; background: var(--night-3); color: #fff; border: 1px solid #3c5383; border-radius: 6px; padding: 4px 6px; }
+.import .parts { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.import .part-row { display: block; font-size: .88rem; margin: 4px 0; }
+.import input[type=text], .import input:not([type]) { padding: 4px 6px; border: 1px solid #c4bba6; border-radius: 6px; }
+.import-notes { font-size: .86rem; }
+.import-notes summary { cursor: pointer; font-weight: 600; }
+.empty-reading { background: var(--paper-2); border-radius: 10px; padding: 10px 14px; }
+.key-alts { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.offer label { font-size: .88rem; }
+.offer input { padding: 4px 6px; border: 1px solid #c4bba6; border-radius: 6px; }
+.source-chip { display: inline-block; margin: 6px 0 0; padding: 3px 12px; border: 1px solid var(--brass); border-radius: 999px;
+  color: var(--brass-hi); background: rgba(201,161,74,.12); font-size: .84rem; }

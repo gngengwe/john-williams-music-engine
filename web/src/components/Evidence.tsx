@@ -14,6 +14,7 @@ interface Props {
   busy: boolean;
   onOps: (ops: Record<string, unknown>[]) => Promise<void>;
   onUseSuggestion: (clauseId: string, text: string) => void;
+  measureMap: { label: string; span: { start: string; end: string } }[];
 }
 
 const RELEVANT = new Set(["segment_comparison", "chord_outline", "phrase_register", "phrase_ending", "harmony_motion",
@@ -90,7 +91,7 @@ export function Evidence(p: Props) {
           {rows.map((n) => (
             <tr key={n.event_id} className={p.highlightObsId && p.analysis.observations.find((o) => o.id === p.highlightObsId)?.evidence_event_ids.includes(n.event_id) ? "hl" : ""}>
               <td><b>{n.name}</b></td>
-              <td>{positionLabel(q(n.onset_q))}</td>
+              <td>{positionLabel(q(n.onset_q), p.measureMap)}</td>
               <td>{n.duration_q} q</td>
               {p.showDegrees && <td>{n.degree ?? "—"}</td>}
               {p.showSolfege && <td>{n.solfege ?? "—"}</td>}

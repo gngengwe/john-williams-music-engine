@@ -236,6 +236,15 @@ export class Player {
     this.onChange();
   }
 
+  /** Forget the current request entirely (used when switching passage). */
+  reset() {
+    this.clear();
+    this.status = "stopped";
+    this.req = null;
+    this.pausedAtQ = 0;
+    this.onChange();
+  }
+
   activeVoices(): number {
     if (!this.synths) return 0;
     return this.synths.melody.activeVoices + this.synths.acc.activeVoices;

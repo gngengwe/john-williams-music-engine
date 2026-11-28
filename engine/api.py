@@ -14,6 +14,8 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+
 from pydantic import BaseModel, ValidationError
 
 from . import ENGINE_VERSION
@@ -39,6 +41,17 @@ class VariationBody(BaseModel):
     replacement: dict[str, str]
 
 
+class ImportBody(BaseModel):
+    filename: str
+    data_base64: str
+    part_index: int | None = None
+    project_id: str | None = None
+    title: str | None = None
+    composer_attribution: str = "unknown"
+    provenance: str = ""
+    source_kind: str = "lead_sheet"
+
+
 class RevisionBody(BaseModel):
     base_revision: int
     to_revision: int | None = None
@@ -51,6 +64,7 @@ def _err(status: int, field: str, message: str) -> HTTPException:
 def create_app(store: ProjectStore | None = None) -> FastAPI:
     store = store or ProjectStore()
     store.ensure_demo()
+    store.ensure_examples()
     app = FastAPI(title="John Williams Music Engine (local)", version=ENGINE_VERSION)
 
     def payload(project_id: str) -> dict:
@@ -137,6 +151,54 @@ def create_app(store: ProjectStore | None = None) -> FastAPI:
         except ConflictError as e:
             raise _err(409, "base_revision", str(e))
         return payload(project_id)
+
+    @app.post("/api/import")
+    def import_source(body: ImportBody):
+        """Without part_index: inspect and list parts. With it: create the project."""
+        import base64
+        import re as _re
+
+        from .importers.musicxml import MAX_BYTES, ImportError_, import_musicxml, inspect_musicxml
+        if len(body.data_base64) > MAX_BYTES * 4 // 3 + 16:
+            raise _err(413, "file", "file too large")
+        try:
+            data = base64.b64decode(body.data_base64, validate=True)
+        except Exception:
+            raise _err(422, "data_base64", "not valid base64")
+        name = Path(body.filename).name
+        if not name.lower().endswith((".xml", ".musicxml", ".mxl")):
+            raise _err(422, "filename", "expected a .musicxml, .xml or .mxl file")
+        try:
+            if body.part_index is None:
+                return inspect_musicxml(data, name)
+            pid = body.project_id or _re.sub(r"[^a-z0-9-]+", "-", Path(name).stem.lower()).strip("-")[:48] or "imported"
+            base = pid
+            n = 2
+            while store.exists(pid):
+                pid = f"{base}-{n}"
+                n += 1
+            project = import_musicxml(data, name, body.part_index, pid, title=body.title,
+                                      composer_attribution=body.composer_attribution,
+                                      provenance=body.provenance or f"uploaded file {name}",
+                                      source_kind=body.source_kind)
+        except ImportError_ as e:
+            raise _err(422, e.field, e.message)
+        except ValidationError as e:
+            raise _err(422, "project", str(e.errors()[0]["msg"]))
+        store.create(project, summary=f"imported {name} part {body.part_index}")
+        return payload(project.project_id)
+
+    @app.get("/api/projects/{project_id}/export.musicxml")
+    def export_xml(project_id: str, version: str = "A"):
+        from .exporters import NOT_PRESERVED, export_musicxml
+        try:
+            p = store.load(project_id)
+            v = p.version(version)
+        except KeyError as e:
+            raise _err(404, "id", str(e))
+        return Response(export_musicxml(p, v), media_type="application/vnd.recordare.musicxml+xml", headers={
+            "Content-Disposition": f'attachment; filename="{project_id}-{version}-r{p.revision}.musicxml"',
+            "X-JWME-Not-Preserved": "; ".join(NOT_PRESERVED)})
 
     @app.get("/api/projects/{project_id}/export")
     def export(project_id: str):

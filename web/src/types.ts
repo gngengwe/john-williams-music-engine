@@ -12,6 +12,7 @@ export interface EventT {
   sounding_midi: number | null;
   velocity: number;
   origin: string;
+  tie_components?: { onset_q: string; duration_q: string; measure_label: string }[];
   source_locator?: { measure_label: string; offset_in_measure_q: string } | null;
 }
 
@@ -23,6 +24,7 @@ export interface ContextT {
   origin: string;
   supplied_by: string;
   realized_event_ids: string[];
+  alternatives: Record<string, any>[];
   history: Record<string, any>[];
 }
 

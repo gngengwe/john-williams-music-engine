@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError } from "./api";
+import { api, ApiError, DEFAULT_PROJECT } from "./api";
 import type { PayloadT } from "./types";
 import { Player, q, renderOffline } from "./audio/player";
 import { PianoRoll } from "./components/PianoRoll";
@@ -10,10 +10,15 @@ import { ContextPanel } from "./components/ContextPanel";
 import { ORIGIN_LABEL, positionLabel } from "./labels";
 import { HeroContour, LogoMark } from "./components/Brand";
 import { staticSnapshotOutdated } from "./staticApi";
+import { ImportPanel } from "./components/ImportPanel";
 
 const player = new Player();
 
 export default function App() {
+  const initialPid = () => (!api.isStatic && location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : DEFAULT_PROJECT);
+  const [projectId, setProjectId] = useState<string>(initialPid);
+  const [projects, setProjects] = useState<{ project_id: string; title: string }[]>([]);
+  const [showImport, setShowImport] = useState(false);
   const [data, setData] = useState<PayloadT | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,15 +39,27 @@ export default function App() {
 
   const load = useCallback(async () => {
     try {
-      const d = await api.load();
-      setData(d);
+      const d = await api.load(projectId);
+      setData((prev) => {
+        if (!prev || prev.project.project_id !== d.project.project_id) {
+          // switching passage: reset view state
+          player.reset();
+          setListenId("A");
+          setPhraseId(d.project.versions[0].phrases[0]?.id ?? null);
+          setMode(d.project.versions[0].narratives.length ? "metaphor" : "structural");
+          setDrafts(null);
+        }
+        return d;
+      });
       setListenId((cur) => (d.project.versions.some((v) => v.id === cur) ? cur : d.project.active_version_id));
       setError(null);
     } catch (e) {
       setError(String(e));
     }
-  }, []);
+  }, [projectId]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { api.list().then(setProjects).catch(() => {}); }, [data?.project.project_id, data?.project.revision]);
+  useEffect(() => { if (!api.isStatic) history.replaceState(null, "", "#" + encodeURIComponent(projectId)); }, [projectId]);
 
   useEffect(() => {
     player.onChange = () => force((n) => n + 1);
@@ -57,8 +74,10 @@ export default function App() {
   const project = data?.project;
   const version = project?.versions.find((v) => v.id === listenId) ?? project?.versions[0];
   const analysis = version && data ? data.analyses[version.id] : undefined;
-  const bId = project?.versions.find((v) => v.id !== "A")?.id;
-  const comparison = bId && data ? data.comparisons[bId] : null;
+  // Compare A with the version being listened to, or with the latest variant.
+  const bId = listenId !== "A" && project?.versions.some((v) => v.id === listenId)
+    ? listenId : project?.versions[project.versions.length - 1]?.id;
+  const comparison = bId && bId !== "A" && data ? data.comparisons[bId] ?? null : null;
   const qpm = project?.passage.tempo_qpm ?? 96;
   const length = project ? q(project.passage.length_q) : 32;
 
@@ -83,7 +102,7 @@ export default function App() {
 
   const onOps = useCallback(async (ops: Record<string, unknown>[]) => {
     if (!project || !version) return;
-    await commit(() => api.edits(project.revision, version.id, ops), "Edit");
+    await commit(() => api.edits(project.project_id, project.revision, version.id, ops), "Edit");
   }, [commit, project, version]);
 
   // ---- playback -----------------------------------------------------------
@@ -108,6 +127,7 @@ export default function App() {
   };
 
   const onSelectPhrase = async (id: string, play: boolean) => {
+    if (player.status === "paused" && id !== phraseId) player.stop();  // a paused request must not resume the old phrase
     setPhraseId(id);
     const ph = version?.phrases.find((p) => p.id === id);
     if (play && ph) await playSpan(q(ph.span.start), q(ph.span.end));
@@ -155,16 +175,34 @@ export default function App() {
           <div className="brand">
             <LogoMark size={46} />
             <div>
-              <p className="eyebrow">Musical-language workbench · M1</p>
+              <p className="eyebrow">Musical-language workbench · M2</p>
               <h1>John Williams Music Engine</h1>
+              <p className="source-chip" data-testid="source-chip">
+                {source.kind === "synthetic_fixture"
+                  ? "Now playing: a synthetic demo melody — not John Williams music"
+                  : `Now playing: ${project.title} — ${String(source.composer_attribution).split(";")[0]}`}
+              </p>
             </div>
             <div className="save-state" aria-live="polite">
               <span className="badge rev">revision {project.revision}</span>
               {savedNote && <span className="saved" data-testid="saved-note">{savedNote}</span>}
               <button className="ghost" onClick={load} title="Reload the saved project">Reload</button>
-              {!api.isStatic && <a className="btn ghost" href={api.exportUrl()} download>Export JSON</a>}
+              {!api.isStatic && <a className="btn ghost" href={api.exportUrl(project.project_id)} download>Export JSON</a>}
+              {!api.isStatic && <a className="btn ghost" href={api.exportXmlUrl(project.project_id, version.id)} download
+                title="Melody, measures, key/meter/tempo and chord symbols; see docs for what is not preserved">Export MusicXML</a>}
             </div>
           </div>
+          {!api.isStatic && (
+            <div className="row picker">
+              <label className="ghost-label">Passage{" "}
+                <select value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="project-picker" aria-label="Passage">
+                  {(projects.length ? projects : [{ project_id: projectId, title: project.title }]).map((x) => (
+                    <option key={x.project_id} value={x.project_id}>{x.title}</option>))}
+                </select>
+              </label>
+              <button className="ghost" onClick={() => setShowImport((x) => !x)} data-testid="open-import">Import MusicXML…</button>
+            </div>
+          )}
           <p className="tagline">Hear a passage as a connected sequence of musical actions, inspect the evidence behind each reading, change one musical decision, and hear what changes.</p>
           <p className="source" data-testid="source-line">
             <b>{project.title}</b> — {project.subtitle}. Source: {source.provenance}; {source.composer_attribution}.
@@ -182,6 +220,14 @@ export default function App() {
           You are seeing your saved copy. Use “Reset demo” under Details to load the new version (this clears your browser edits).</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
+      {showImport && <ImportPanel onClose={() => setShowImport(false)}
+        onImported={(d) => { setShowImport(false); setData(null); setProjectId(d.project.project_id); }} />}
+      {project.notes.length > 0 && project.versions[0].events.some((e) => e.origin === "source_notated") && (
+        <details className="panel import-notes">
+          <summary>Import notes for this passage ({project.notes.length})</summary>
+          <ul>{project.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+        </details>
+      )}
 
       <section className="panel transport" aria-label="Playback">
         <div className="row">
@@ -189,7 +235,7 @@ export default function App() {
             {player.status === "playing" ? "❚❚ Pause" : player.status === "paused" ? "▶ Resume" : "▶ Play"}
           </button>
           <button onClick={() => player.stop()} data-testid="stop">■ Stop</button>
-          <label className="tog"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} data-testid="loop" /> Loop selected phrase</label>
+          <label className="tog"><input type="checkbox" checked={loop} onChange={(e) => { setLoop(e.target.checked); if (player.status === "paused") player.stop(); }} data-testid="loop" /> Loop selected phrase</label>
           <label className="tog"><input type="checkbox" checked={!player.muted.melody} onChange={(e) => player.setMuted("melody", !e.target.checked)} data-testid="melody-on" /> Melody</label>
           <label className="tog"><input type="checkbox" checked={!player.muted.accompaniment} onChange={(e) => player.setMuted("accompaniment", !e.target.checked)} data-testid="acc-on" /> Accompaniment</label>
           <span className="divider" />
@@ -198,34 +244,46 @@ export default function App() {
         </div>
         <div className="row small">
           <span data-testid="transport-status">{statusLabel}</span>
-          <span data-testid="position">{positionLabel(Math.min(pos, length - 1e-6))} · {(pos * 60 / qpm).toFixed(1)} s of {(length * 60 / qpm).toFixed(0)} s</span>
+          <span data-testid="position">{positionLabel(Math.min(pos, length - 1e-6), project.passage.measure_map)} · {(pos * 60 / qpm).toFixed(1)} s of {(length * 60 / qpm).toFixed(0)} s</span>
           <span>Listening to <b>{version.label}</b> · {qpm} BPM · synthesized rendering of the supplied events, not a recording</span>
         </div>
         <PianoRoll project={project} version={version} analysis={analysis} positionQ={pos}
           playing={player.status !== "stopped"} selectedPhraseId={phraseId} highlightEventIds={highlightEvents}
           changedChordIds={changedChordIds} showDegrees={showDegrees} showSolfege={showSolfege}
           onSelectPhrase={(id) => onSelectPhrase(id, false)} />
-        <p className="legend">Notes with a dashed outline lie outside the supplied chord. Phrases P1–P4 are clickable. Hover a note or chord for details.</p>
+        <p className="legend">Notes with a dashed outline lie outside the supplied chord. Phrase boxes are clickable. Hover a note or chord for details.</p>
       </section>
 
       <div className="cols">
         <div className="col">
           <Reading version={version} analysis={analysis} mode={mode} setMode={setMode} selectedPhraseId={phraseId}
             onSelectPhrase={onSelectPhrase} drafts={drafts} setDrafts={setDrafts} busy={busy} onOps={onOps} />
-          <Compare project={project} comparison={comparison} listenVersionId={listenId} setListenVersion={switchVersion}
-            busy={busy}
-            onCreateB={async () => {
-              const d = await commit(() => api.replaceHarmony(project.revision, "A", { start: "28", end: "32" }, "G7"), "Version B created");
-              if (d) { setListenId(d.project.versions[d.project.versions.length - 1].id); setPhraseId("phrase-4"); }
+          <Compare project={project} baseAnalysis={data.analyses[project.versions[0].id]} comparison={comparison}
+            listenVersionId={listenId} setListenVersion={switchVersion} busy={busy}
+            fixedOffer={api.isStatic ? { chordId: "chord-bar8", symbol: "G7" } : undefined}
+            onCreate={async (span, symbol) => {
+              const d = await commit(() => api.replaceHarmony(project.project_id, project.revision, "A", span, symbol), "New version created");
+              if (d) {
+                const nv = d.project.versions[d.project.versions.length - 1];
+                setListenId(nv.id);
+                const ph = nv.phrases.find((x) => q(x.span.start) <= q(span.start) && q(span.start) < q(x.span.end));
+                if (ph) setPhraseId(ph.id);
+              }
             }}
-            onPlayEnding={(vid) => { setListenId(vid); setPhraseId("phrase-4"); playSpan(24, 32, vid); }} />
-          <ContextPanel version={version} analysis={analysis} busy={busy} onOps={onOps} localOnly={api.isStatic} />
+            onPlayEnding={(vid) => {
+              const v = project.versions.find((x) => x.id === vid)!;
+              const lastPh = [...v.phrases].sort((a, b) => q(a.span.start) - q(b.span.start)).pop()!;
+              setListenId(vid); setPhraseId(lastPh.id); playSpan(q(lastPh.span.start), q(lastPh.span.end), vid);
+            }} />
+          <ContextPanel version={version} analysis={analysis} busy={busy} onOps={onOps} localOnly={api.isStatic}
+            measureMap={project.passage.measure_map} />
         </div>
         <div className="col">
           {phraseId && <Evidence version={version} analysis={analysis} comparison={comparison} phraseId={phraseId}
             showDegrees={showDegrees} showSolfege={showSolfege} highlightObsId={highlightObs} setHighlightObs={setHighlightObs}
             busy={busy} onOps={onOps}
-            onUseSuggestion={(cid, text) => { setMode("metaphor"); setDrafts({ [cid]: text }); }} />}
+            onUseSuggestion={(cid, text) => { setMode("metaphor"); setDrafts({ [cid]: text }); }}
+            measureMap={project.passage.measure_map} />}
         </div>
       </div>
 
@@ -246,14 +304,14 @@ export default function App() {
             <li key={h.revision}>r{h.revision} · {h.at} · {h.kind}: {h.summary}
               {h.revision !== project.revision && !api.isStatic && (
                 <button className="link" disabled={busy}
-                  onClick={() => commit(() => api.revert(project.revision, h.revision), `Restored revision ${h.revision}`)}>restore</button>
+                  onClick={() => commit(() => api.revert(project.project_id, project.revision, h.revision), `Restored revision ${h.revision}`)}>restore</button>
               )}
             </li>
           ))}
         </ol>
         <button disabled={busy} onClick={() => {
           if (confirm("Reset the demo to the bundled fixture? Earlier revisions stay in the history.")) {
-            commit(() => api.reset(project.revision), "Reset to fixture");
+            commit(() => api.reset(project.project_id, project.revision), "Reset to the bundled version");
             setListenId("A");
           }
         }}>Reset demo to fixture</button>

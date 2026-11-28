@@ -46,6 +46,16 @@ export function Reading(p: Props) {
         </div>
       </div>
 
+      {p.mode === "metaphor" && !narr && (
+        <div className="empty-reading" data-testid="no-reading">
+          <p>No reading has been written for this passage yet. The <b>Structural account</b> tab shows what the engine
+            computed. Start your own reading: each phrase gets a clause, pre-filled with the computed sentence for you to rewrite
+            in your own voice. It stays linked to the same evidence.</p>
+          <button className="primary" disabled={p.busy} data-testid="start-reading"
+            onClick={() => p.onOps([{ op: "start_reading", title: "My reading" }])}>Start a reading</button>
+        </div>
+      )}
+
       {p.mode === "metaphor" && narr && (
         <>
           <div className="reading-meta">

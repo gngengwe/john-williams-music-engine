@@ -288,15 +288,20 @@ def _cmp_summary(la: str, lb: str, c: dict) -> str:
     return text[0].upper() + text[1:]
 
 
+def _v(label: str, singular: str, plural: str) -> str:
+    """Verb agreement for labels such as "Bars 3–4" (plural) vs "bar 3"."""
+    return plural if label.lower().startswith("bars ") else singular
+
+
 def _cmp_summary_raw(la: str, lb: str, c: dict) -> str:
     cls = c["classification"]
     if cls == "transposition":
         s = c["transposition_semitones"]
         return f"{lb} = {la} transposed {'up' if s > 0 else 'down'} {abs(s)} semitones (durations unchanged)."
     if cls == "exact_repeat":
-        return f"{lb} repeats {la} exactly (pitch and duration)."
+        return f"{lb} {_v(lb, 'repeats', 'repeat')} {la} exactly (pitch and duration)."
     if cls == "changed_ending":
-        return (f"{lb} matches {la} for the first {c['shared_exact_prefix']} notes, then changes: "
+        return (f"{lb} {_v(lb, 'matches', 'match')} {la} for the first {c['shared_exact_prefix']} notes, then {_v(lb, 'changes', 'change')}: "
                 + "; ".join(c["differences"]) + ".")
     return f"{la} vs {lb}: {CMP_TEXT[cls]}."
 
@@ -514,22 +519,29 @@ def analyze_version(project: Project, version: MusicalVersion) -> dict:
               [x.id for x in (prev, n, nxt) if x], [cs[0]],
               method="step_approach_departure_rules", origin="heuristic_proposal")
 
-    # 9. Degree-7 continuation ------------------------------------------
+    # 9. Leading-tone continuation ---------------------------------------
+    # The leading tone is degree 7 a semitone below the tonic: unaltered 7 in
+    # major, #7 (relative to natural minor) in minor. A subtonic b7/7-in-minor
+    # is not treated as a leading tone.
     for idx, n in enumerate(notes):
         sd = degree_of.get(n.id)
-        if not sd or sd["degree"] != 7 or sd["chromatic_alteration"] != 0:
-            continue
-        nxt = notes[idx + 1] if idx + 1 < len(notes) else None
         ks = overlapping(keys, n.on, n.off)
+        if not sd or sd["degree"] != 7 or len(ks) != 1 or key_value(ks[0]) is None:
+            continue
+        tonic_pc = theory.parse_spelled(key_value(ks[0])["tonic"]).pc
+        if (n.midi - tonic_pc) % 12 != 11:
+            continue
+        lt = f"degree {sd['label']}, leading tone"
+        nxt = notes[idx + 1] if idx + 1 < len(notes) else None
         if nxt is None:
-            val = {"note": n.name, "next": None, "resolves_up_by_semitone_to_degree_1": False}
-            text = f"{n.name} (degree 7) is the last note; it does not move on to the tonic."
+            val = {"note": n.name, "degree": sd["label"], "next": None, "resolves_up_by_semitone_to_degree_1": False}
+            text = f"{n.name} ({lt}) is the last note; it does not move on to the tonic."
         else:
             nsd = degree_of.get(nxt.id, {})
             res = (nxt.midi - n.midi == 1) and nsd.get("degree") == 1
-            val = {"note": n.name, "next": nxt.name, "interval_semitones": nxt.midi - n.midi,
+            val = {"note": n.name, "degree": sd["label"], "next": nxt.name, "interval_semitones": nxt.midi - n.midi,
                    "next_degree": nsd.get("label"), "resolves_up_by_semitone_to_degree_1": res}
-            text = (f"{n.name} (degree 7) moves {nxt.midi - n.midi:+d} semitones to {nxt.name} "
+            text = (f"{n.name} ({lt}) moves {nxt.midi - n.midi:+d} semitones to {nxt.name} "
                     f"(degree {nsd.get('label', '?')}): "
                     + ("a direct leading-tone resolution." if res else "not a direct leading-tone-to-tonic resolution."))
         o.add(f"obs-degree7-continuation-{n.id}", "degree7_continuation", text, val,
@@ -690,7 +702,7 @@ def propose_phrase_readings(project: Project, version: MusicalVersion, phrases: 
                 ending = "arrival_supported"
             elif tonic_end and member and stable_degree:
                 ending = "partial_arrival"
-            elif dominant_end or v["scale_degree"] in ("7", "2", "4") or not member:
+            elif dominant_end or v["scale_degree"] in ("7", "#7", "2", "4") or not member:
                 ending = "open_ending"
             else:
                 ending = "continuing"
@@ -740,7 +752,8 @@ def propose_phrase_readings(project: Project, version: MusicalVersion, phrases: 
             feats = [f"bar {x['bar']} = bar {x['earlier_bar']} exactly" if x["cls"] == "exact_repeat"
                      else f"bar {x['bar']} = bar {x['earlier_bar']} transposed {x['semis']:+d} semitones"
                      for x in links]
-            rtype = "returns_to" if all(x["cls"] == "exact_repeat" for x in links) else "transforms"
+            n_exact = sum(x["cls"] == "exact_repeat" for x in links)
+            rtype = "returns_to" if n_exact * 2 >= len(links) else "transforms"
             relations.append({"type": rtype, "target_phrase_id": tgt_id, "feature": "; ".join(feats),
                               "observation_ids": [x["obs"] for x in links]})
         relations.sort(key=lambda r: (REL_ORDER[r["type"]], r["target_phrase_id"]))
@@ -843,7 +856,7 @@ def structural_account(project: Project, phrases: list[Phrase], proposals: list[
                 harm = (f" while the harmony stays on {hm['value']['to']}"
                         if hm["value"]["classification"] == "same_harmony_continues"
                         else f" as the harmony moves {hm['value']['from']}→{hm['value']['to']}")
-            tail = f"; it ends on {desc}{harm}, so {ENDING_TEXT[prop['ending_proposal']]}"
+            tail = f"; the phrase ends on {desc}{harm}, so {ENDING_TEXT[prop['ending_proposal']]}"
         text = head + tail + "."
         text = text[0].upper() + text[1:]
         clauses.append({"id": f"s{i + 1}", "phrase_id": p.id, "text": text,

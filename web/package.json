@@ -9,9 +9,10 @@
     "typecheck": "tsc -b",
     "verify:browser": "node ../tests/browser/verify_m1.mjs",
     "build:static": "tsc -b && vite build --mode static",
-    "snapshot": "cd .. && .venv/Scripts/python -m engine snapshot",
+    "snapshot": "node -e \"const {execFileSync:x}=require('child_process');const py=process.platform==='win32'?'../.venv/Scripts/python.exe':'../.venv/bin/python';x(py,['-m','engine','snapshot'],{cwd:'..',stdio:'inherit'})\"",
     "verify:static": "node ../tests/browser/verify_static.mjs",
-    "deploy": "npm run build:static && wrangler pages deploy dist-static --project-name jwme --branch main --commit-dirty=true"
+    "deploy": "npm run build:static && wrangler pages deploy dist-static --project-name jwme --branch main --commit-dirty=true",
+    "verify:m2": "node ../tests/browser/verify_m2.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

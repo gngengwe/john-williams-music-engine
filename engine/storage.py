@@ -135,6 +135,8 @@ class ProjectStore:
         self._write(project, kind, summary)
         return project
 
+    ensure_examples = None  # assigned below
+
     def ensure_demo(self, fixture_name: str = "synthetic-demo-01.json") -> Project:
         fixture = instantiate_from_fixture(FIXTURES_DIR / fixture_name)
         if self.exists(fixture.project_id):
@@ -143,7 +145,8 @@ class ProjectStore:
 
     def reset_from_fixture(self, project_id: str, base_revision: int,
                            fixture_name: str = "synthetic-demo-01.json") -> Project:
-        fresh = instantiate_from_fixture(FIXTURES_DIR / fixture_name)
+        ex = next((e for e in EXAMPLES if e["project_id"] == project_id), None)
+        fresh = build_example(ex) if ex else instantiate_from_fixture(FIXTURES_DIR / fixture_name)
         if fresh.project_id != project_id:
             raise KeyError(project_id)
         return self.commit(fresh, base_revision, "reset", "reset to the bundled fixture (earlier revisions kept)")
@@ -151,3 +154,64 @@ class ProjectStore:
     def revert(self, project_id: str, base_revision: int, to_revision: int) -> Project:
         old = self.load_revision(project_id, to_revision)
         return self.commit(old, base_revision, "revert", f"restored the content of revision {to_revision}")
+
+
+# --------------------------------------------------------------------------
+# Imported passages (M2)
+
+EXAMPLES = [
+    {"project_id": "ode-to-joy-8", "file": "musicxml/ode-to-joy-8.musicxml", "part_index": 0,
+     "title": "Ode to Joy — theme, 8 bars", "composer_attribution": "Ludwig van Beethoven (public domain melody); "
+     "harmonization added for this project", "source_kind": "manual_entry",
+     "provenance": "fixtures/musicxml/ode-to-joy-8.musicxml (entered by hand for this project)",
+     "annotations": "musicxml/ode-to-joy-8.annotations.json"},
+]
+
+
+def apply_annotations(project: Project, ann: dict) -> Project:
+    """Attach authored interpretations + readings to an imported project and
+    snapshot them against the evidence computed now."""
+    from .models import Interpretation, Narrative
+
+    v = project.version(ann.get("version_id", "A"))
+    v.interpretations = [Interpretation.model_validate(i) for i in ann.get("interpretations", [])]
+    narrs = []
+    for n in ann.get("narratives", []):
+        for c in n["clauses"]:
+            c.setdefault("history", [{"text": c["text"], "origin": c["origin"], "revision": project.revision,
+                                      "note": "initial authored reading"}])
+        narrs.append(Narrative.model_validate(n))
+    v.narratives = narrs
+    v.active_narrative_id = ann.get("active_narrative_id") or (narrs[0].id if narrs else None)
+    ana = analyze_version(project, v)
+    if not ana["validation"]["ok"]:
+        raise ValueError(f"annotations do not validate: {ana['validation']['errors']}")
+    by_obs = {o["id"]: o for o in ana["observations"]}
+    missing = [(i.id, o) for i in v.interpretations for o in i.observation_ids if o not in by_obs]
+    if missing:
+        raise ValueError(f"annotations cite observations the engine does not produce: {missing}")
+    for it in v.interpretations:
+        it.evidence_snapshot = snapshot_for(it.observation_ids, by_obs)
+        it.snapshot_revision = project.revision
+    return project
+
+
+def build_example(example: dict) -> Project:
+    from .importers.musicxml import import_musicxml
+
+    path = FIXTURES_DIR / example["file"]
+    project = import_musicxml(path.read_bytes(), path.name, example["part_index"], example["project_id"],
+                              title=example["title"], composer_attribution=example["composer_attribution"],
+                              provenance=example["provenance"], source_kind=example["source_kind"])
+    if example.get("annotations"):
+        apply_annotations(project, json.loads((FIXTURES_DIR / example["annotations"]).read_text(encoding="utf-8")))
+    return project
+
+
+def _ensure_examples(self) -> None:
+    for ex in EXAMPLES:
+        if not self.exists(ex["project_id"]):
+            self.create(build_example(ex), summary=f"imported {ex['file']}")
+
+
+ProjectStore.ensure_examples = _ensure_examples

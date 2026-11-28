@@ -7,7 +7,7 @@ The authoritative definitions are in `engine/models.py` (Pydantic, `extra="forbi
 - **Spans:** half-open `[start, end)`. The measure map (`passage.measure_map`) is kept separate from absolute offsets.
 - **Pitch:** `sounding_midi` plus `written_pitch {step, alter, octave}` when it is supplied. When spelling is missing it is inferred with sharps, and the inference is reported.
 - **Unknown context:** `value: null`. It never falls back to C major or a default chord.
-- **Origins:** `fixture_defined`, `computed`, `heuristic_proposal`, `handoff_authored`, `user_authored`, `user_supplied`, `variation_operation`, `computed_default_voicing`, `source_notated`.
+- **Origins:** `assistant_authored` (example annotations written by Claude), `fixture_defined`, `computed`, `heuristic_proposal`, `handoff_authored`, `user_authored`, `user_supplied`, `variation_operation`, `computed_default_voicing`, `source_notated`.
 
 ## Stored entities (per project)
 `Project` → `sources[]`, `parts[]`, `passage`, `versions[]`, `active_version_id`, `revision`.
@@ -37,6 +37,12 @@ Other derived outputs:
 - `interpretation_status`: whether each interpretation is current or needs review.
 - `validation`: reference integrity.
 
+## Imported passages
+- `Event.tie_components[]` holds the written pieces `{onset_q, duration_q, measure_label}` of a sustained event derived from tied notes.
+- `ContextRegion.alternatives[]` holds rule-based proposals for an unknown context, such as key candidates with a correlation score.
+- `Project.notes[]` lists every import normalization or limitation.
+- Mid-bar chord regions get IDs such as `chord-8b`.
+
 ## Variation request (first reverse operation)
 ```json
 {"operation": "replace_harmony", "source_project_id": "synthetic-demo-01", "source_revision": 0,
@@ -50,10 +56,12 @@ The span must cover whole chord regions exactly. The voicing comes from `passage
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/projects/{id}` | project + analyses + comparisons + history |
-| POST | `/api/projects/{id}/edits` | `{base_revision, version_id, ops[]}`: `edit_clause`, `add_narrative`, `set_active_narrative`, `rename_narrative`, `mark_reviewed`, `set_phrase_boundaries`, `set_key`, `set_active_version` |
+| POST | `/api/projects/{id}/edits` | `{base_revision, version_id, ops[]}`: `edit_clause`, `add_narrative`, `start_reading`, `set_active_narrative`, `rename_narrative`, `mark_reviewed`, `set_phrase_boundaries`, `set_key`, `set_active_version` |
 | POST | `/api/projects/{id}/variations` | `replace_harmony` |
 | POST | `/api/projects/{id}/revert` | restore an earlier revision's content as a new revision |
 | POST | `/api/projects/{id}/reset` | reset to the bundled fixture (history kept) |
 | GET | `/api/projects/{id}/export` | JSON download |
+| GET | `/api/projects/{id}/export.musicxml?version=A` | bounded MusicXML export (`X-JWME-Not-Preserved` header) |
+| POST | `/api/import` | `{filename, data_base64}` lists parts; adding `part_index` (plus title/attribution) creates the project |
 
 Errors are returned as `{detail: {field, message}}`, with status 404, 409 (stale revision) or 422.

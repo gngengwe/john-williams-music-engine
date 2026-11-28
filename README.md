@@ -1,11 +1,16 @@
-# John Williams Music Engine — workbench (M1)
+# John Williams Music Engine — workbench (M1 + M2 core)
+
+[![CI](https://github.com/gngengwe/john-williams-music-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/gngengwe/john-williams-music-engine/actions/workflows/ci.yml)
 
 A musical-language workbench for hearing a passage as a **connected sequence of musical actions**.
 You can follow one reading of how the melody unfolds, open the evidence behind each clause, change one
 musical decision, and hear what changes.
 
-This first version runs on a **synthetic eight-bar fixture** that was written for the project handoff.
-**It is not John Williams music.** The Williams validation examples (Close Encounters, Raiders March,
+It ships with two passages:
+- a **synthetic eight-bar fixture** written for the project handoff. **It is not John Williams music.**
+- the **Ode to Joy** theme (Beethoven, public domain), entered by hand with a simple harmonization added for this project.
+
+You can import your own clean MusicXML passages. The Williams validation examples (Close Encounters, Raiders March,
 Hedwig's Theme) are waiting on source files; see [docs/WILLIAMS_SOURCES.md](docs/WILLIAMS_SOURCES.md).
 No model has been trained, no Williams analysis has been done, and the app does not claim to translate
 music into English.
@@ -34,11 +39,13 @@ revision), `revisions/rNNNN.json` (one immutable snapshot per revision) and `his
 Without the browser:
 
 ```bash
+.venv/Scripts/python -m engine import song.musicxml              # list parts
+.venv/Scripts/python -m engine import song.musicxml --part 0 --title "My song" --composer "me"
 .venv/Scripts/python -m engine analyze    # every computed observation + the structural account
 .venv/Scripts/python -m engine compare    # final-chord A/B comparison
 ```
 
-## What you can do (M1)
+## What you can do
 
 1. **Listen.** Play the melody and its simple block-chord accompaniment, or either one alone. Pause, resume, stop, loop the selected phrase, and switch between A and B mid-playback without losing your place.
 2. **Read.** One connected paragraph (the authored demo reading) is shown, with each clause linked to a phrase. Click a clause to highlight and replay its phrase. A second mode shows a **structural account** that the engine assembles from computed observations by fixed templates.
@@ -48,12 +55,19 @@ Without the browser:
    - **One way to hear it:** the metaphor clause and its wording history.
 4. **Compare and change.** Create version B, which replaces only the final chord (C → G7). The melody is checked to be identical. The bar-8 accompaniment really changes, chord-relative observations are recomputed, and the arrival interpretation is flagged *needs review*. An editable alternative wording is offered.
 5. **Edit and save.** Edit clause wording, start your own reading, move phrase boundaries, correct or clear the declared key, and mark interpretations as reviewed. Every save is a new revision, and any earlier revision can be restored.
+6. **Import (M2).** Import MusicXML with an explicit melody-part choice. Rests, ties, pickups and tuplets keep exact timing.
+   - A key with no declared mode stays *unknown*, and key proposals are listed but not applied.
+   - Chord symbols become chord regions with block-chord playback.
+   - Each limitation found during import is listed in the passage's notes.
+7. **Any harmony edit.** Pick any chord region and a replacement chord. The A/B comparison, constraint checks and review flags work on every passage.
+8. **Export.** Download the project JSON, or MusicXML of any version: melody, measures, key, meter, tempo and chord symbols. The round trip is tested.
 
 ## Tests and verification
 
 ```bash
-.venv/Scripts/python -m pytest -q tests              # musical invariants, A/B, dependencies, persistence, API
-cd web && npm run verify:browser                     # 53 checks in headless Edge/Chrome against the real server
+.venv/Scripts/python -m pytest -q                    # 25 checks: invariants, A/B, staleness, transposition, import/export, API
+cd web && npm run verify:browser                     # 53 checks (M1 loop) in headless Edge/Chrome against the real server
+cd web && npm run verify:m2                          # 24 checks (picker, import, generic A/B, key proposals, readings)
 cd web && npm run build:static && npm run verify:static   # the hosted build
 ```
 
@@ -66,12 +80,16 @@ Browser checks cover scheduled audio triggers and offline-rendered sample buffer
 cd web && npm run snapshot && npm run deploy   # snapshot → static build → wrangler pages deploy
 ```
 
+CI (GitHub Actions) runs every suite on each push and fails if `web/public/snapshot.json` is stale.
+The hosted demo covers only the synthetic passage; import and multi-passage work need the local engine.
+
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `engine/` | Python core: models, theory, analysis, variations, edits, storage, API, CLI |
-| `fixtures/` | Synthetic fixture JSON and its builder |
+| `engine/` | Python core: models, theory, analysis, variations (harmony replace, transpose), edits, storage, API, CLI |
+| `engine/importers/`, `engine/exporters.py` | MusicXML import (music21) and bounded MusicXML export |
+| `fixtures/` | Synthetic fixture and its builder; `fixtures/musicxml/` holds Ode to Joy (and its example reading) plus the import-features test file |
 | `web/` | React + TypeScript + Vite + Tone.js interface |
 | `tests/` | pytest checks and browser verification scripts |
 | `docs/` | Decisions, data contract, limitations, Williams sources, visual style |

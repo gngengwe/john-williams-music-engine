@@ -1,5 +1,6 @@
 fastapi==0.165.0
 httpx==0.29.0
+music21==10.5.2
 pydantic==2.14.4
 pytest==9.2.0
 starlette==1.10.0

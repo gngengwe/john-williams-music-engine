@@ -9,6 +9,7 @@ interface Props {
   busy: boolean;
   onOps: (ops: Record<string, unknown>[]) => Promise<void>;
   localOnly?: boolean;
+  measureMap: { label: string; span: { start: string; end: string } }[];
 }
 
 const TONICS = ["C", "G", "D", "A", "E", "B", "F#", "F", "Bb", "Eb", "Ab", "Db"];
@@ -44,13 +45,16 @@ export function ContextPanel(p: Props) {
       <div className="ctx-grid">
         <div>
           <h3>Phrase boundaries</h3>
-          <p className="hint">Seeded by the fixture; edit to re-segment. Phrase observations are recomputed and dependent interpretations flagged.</p>
+          <p className="hint">{phrases.every((x) => x.boundary_origin === "fixture_defined") ? "Seeded by the fixture" :
+            phrases.some((x) => x.boundary_origin === "heuristic_proposal") ? "Proposed by a simple rule (long notes and rests)" : "Edited by you"}
+            ; edit to re-segment. Phrase observations are recomputed and dependent interpretations flagged.
+            {phrases.length < 2 && " This passage has a single phrase; adding or removing phrases is not supported yet."}</p>
           {bounds.map((b, i) => (
             <label key={i} className="bound">
               P{i + 1} | P{i + 2} at{" "}
               <select value={b} data-boundary={i} disabled={p.busy}
                 onChange={(e) => setBounds(bounds.map((x, j) => (j === i ? e.target.value : x)))}>
-                {options(i).map((o) => <option key={o} value={o}>{positionLabel(q(o))} (q {o})</option>)}
+                {options(i).map((o) => <option key={o} value={o}>{positionLabel(q(o), p.measureMap)} (q {o})</option>)}
               </select>
             </label>
           ))}
@@ -76,6 +80,17 @@ export function ContextPanel(p: Props) {
               Apply key correction
             </button>
           </div>
+          {(key?.alternatives?.length ?? 0) > 0 && (
+            <div className="key-alts" data-testid="key-alternatives">
+              <p className="hint">Rule-based key proposals from the notes ({key!.alternatives[0].method}). Not applied unless you choose one:</p>
+              {key!.alternatives.map((a: any) => (
+                <button key={`${a.tonic}-${a.mode}`} disabled={p.busy}
+                  onClick={() => p.onOps([{ op: "set_key", tonic: a.tonic, mode: a.mode }])}>
+                  {a.tonic} {a.mode} <span className="hint">({a.score})</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       </fieldset>

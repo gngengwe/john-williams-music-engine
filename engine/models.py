@@ -28,6 +28,7 @@ Origin = Literal[
     "computed_default_voicing",
     "heuristic_proposal",
     "handoff_authored",
+    "assistant_authored",
     "human_interpretation",
     "variation_operation",
 ]
@@ -83,6 +84,9 @@ class Event(Strict):
     source_locator: Optional[SourceLocator] = None
     origin: Origin
     tie: Optional[Literal["start", "continue", "stop"]] = None
+    # For a sustained event derived from tied notes: the written components
+    # (onset, duration, measure) as they appear in the source.
+    tie_components: list[dict[str, str]] = Field(default_factory=list)
 
     @field_validator("onset_q", "duration_q")
     @classmethod
@@ -225,7 +229,7 @@ class Narrative(Strict):
 
 class VariationRequest(Strict):
     schema_version: str = "0.1"
-    operation: Literal["replace_harmony"]
+    operation: Literal["replace_harmony", "transpose"]
     source_project_id: str
     source_revision: int
     source_version_id: str

@@ -62,6 +62,9 @@ def apply_ops(project: Project, version_id: str, ops: list[dict[str, Any]]) -> l
                                                 mode="musical_metaphor", origin="user_authored", clauses=clauses))
             version.active_narrative_id = nid
             summaries.append(f"added reading {nid}")
+        elif kind == "start_reading":
+            _start_reading(project, version, new_rev, op.get("title") or "My reading")
+            summaries.append("started a reading from the structural account")
         elif kind == "set_active_narrative":
             narr = _narrative(version, op.get("narrative_id"), f)
             version.active_narrative_id = narr.id
@@ -168,3 +171,36 @@ def _set_key(version, op, f, new_rev) -> None:
     key.origin = "user_supplied"
     key.review_status = "reviewed"
     key.supplied_by = "context correction in the workbench"
+
+
+def _start_reading(project: Project, version, new_rev: int, title: str) -> None:
+    """For a passage with no authored reading: one interpretation per phrase,
+    citing the observations its structural-account sentence uses, and a
+    reading whose clauses start as that computed sentence for George to rewrite."""
+    from .models import Interpretation
+
+    ana = analyze_version(project, version)
+    by_obs = {o["id"]: o for o in ana["observations"]}
+    existing = {i.phrase_id: i for i in version.interpretations}
+    clauses = []
+    prev = None
+    for i, sc in enumerate(ana["structural_account"]["clauses"]):
+        it = existing.get(sc["phrase_id"])
+        if it is None:
+            iid = _fresh_id({x.id for x in version.interpretations}, "my-gesture")
+            it = Interpretation(id=iid, phrase_id=sc["phrase_id"], label="my_reading",
+                                description="(your interpretation — edit the clause to say what this phrase does)",
+                                observation_ids=sc["observation_ids"], origin="user_authored",
+                                evidence_snapshot=snapshot_for(sc["observation_ids"], by_obs),
+                                snapshot_revision=new_rev)
+            version.interpretations.append(it)
+        cid = f"c{i + 1}"
+        clauses.append(Clause(id=cid, text=sc["text"], interpretation_ids=[it.id],
+                              refers_back_to=[prev] if prev else [], origin="computed",
+                              history=[ClauseRevision(text=sc["text"], origin="computed", revision=new_rev,
+                                                      note="starting text from the structural account")]))
+        prev = cid
+    nid = _fresh_id({n.id for n in version.narratives}, "reading-user")
+    version.narratives.append(Narrative(id=nid, title=title, mode="musical_metaphor", origin="user_authored",
+                                        clauses=clauses))
+    version.active_narrative_id = nid

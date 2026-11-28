@@ -13,11 +13,16 @@
 - **Long-running sessions and mobile layouts** were only lightly considered.
 
 ## Known limits
-- Only canonical fixture JSON is imported. MusicXML and MIDI import are M2.
+- MusicXML import covers one voice of one chosen part. MIDI import is not implemented.
+- Repeats are not expanded, grace notes are skipped, and only the first key is used.
+- Imported accompaniment uses default close voicings of the chord symbols. It is not the source's accompaniment.
+- Adding or removing phrases is not supported; only boundaries between existing phrases can move.
+- The hosted demo covers the synthetic passage only.
 - Notes that cross a barline are grouped with the bar of their onset in bar comparisons. The fixture has none.
 - Only the key can be corrected as context. Chord-label correction without an audio change, and meter or tempo changes, are not implemented.
 - The ending rules are crude: five boolean conditions. They are a teaching aid with a visible trace, not a cadence detector.
 - The structural account uses fixed templates and can read mechanically.
 - The hosted demo cannot re-segment phrases or correct the key, because those need the Python engine. Its edits live in one browser's localStorage.
 - Synth playback is a rendering of the supplied events, not an orchestration or a recording.
-- Transposition invariance (§6.6) is not yet tested.
+- Transposition invariance (§6.6) is tested at engine level (four intervals). Transposition is not yet exposed in the UI.
+- The accompaniment timbre changed to triangle for small speakers. This is still **not confirmed by ear**.

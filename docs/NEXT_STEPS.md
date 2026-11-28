@@ -15,17 +15,25 @@ non-Williams MusicXML passage. Do not start M3 until the workflow has survived a
 - The hosted demo now warns when this browser's saved edits predate a new demo build.
 - The always-pass browser check was replaced with a real assertion.
 
-## Still open (quick)
-- Template grammar slips ("Bars 3–4 matches…") and mechanical phrasing in the structural account.
-- Changing the loop toggle or selected phrase while paused resumes the old request.
-- `npm run snapshot` assumes the Windows venv path.
-- No CI yet. Add pytest, a typecheck, and a snapshot-freshness check.
-- Make the "synthetic fixture — not John Williams music" notice more prominent.
+## Done in the follow-up session (2026-11-27)
+- Fixed template grammar and verb agreement. Minor-key leading tone (#7) is now handled correctly.
+- Changing the selected phrase or the loop setting while paused no longer resumes the old request.
+- `npm run snapshot` now works cross-platform, and CI (`.github/workflows/ci.yml`) checks snapshot freshness.
+- The "not John Williams music" notice is now a prominent chip under the title. The always-pass checks were replaced.
+- Added the §6.6 transposition-invariance tests (engine level).
+- **M2 core:**
+  - MusicXML import with an explicit part choice (pickup, rest, tie, tuplet, unknown key with proposals, mid-bar chords), plus a passage picker.
+  - A second passage (Ode to Joy) with an example reading.
+  - Harmony edits on any chord region, and "Start a reading" for passages without one.
+  - Bounded MusicXML export with a tested round trip, and measure-map position labels.
+- OpenArt is registered as a user-scope MCP server.
 
-## M2
-- Remove fixture literals from the UI (project ID, the 28–32 span, G7, phrase-4, the 4/4 position label).
-- MusicXML import (music21): part selection, rests, ties, pickups, tuplets, and a measure-map-aware position label.
-- Chord-label correction. Fix minor-key handling (harmonic-minor leading tone, Roman numerals) or label minor support as limited.
-- Transposition-invariance test (§6.6).
-- A second passage with an authored reading, plus export.
+## Still open (quick)
+- Mechanical phrasing in the structural account (fixed templates).
+- Transposition is not yet offered in the UI.
+
+## Remaining M2
+- Chord-label correction (context fix without an audio change); meter/tempo correction.
+- Adding or removing phrases; multi-voice import; repeat expansion with a source map.
+- A passage George chooses (his own song or a cleared excerpt), with his reading.
 - The §2.2 "two plausible continuations" (anticipation mode) is not implemented yet.

@@ -4,6 +4,7 @@ export const ORIGIN_LABEL: Record<string, string> = {
   computed: "computed",
   heuristic_proposal: "rule-based candidate",
   handoff_authored: "authored demo (handoff)",
+  assistant_authored: "authored by Claude (example)",
   user_authored: "your edit",
   user_supplied: "your correction",
   fixture_defined: "fixture-defined",
@@ -33,8 +34,18 @@ export const REL_LABEL: Record<string, string> = {
   contrasts_with: "contrasts with",
 };
 
-export function positionLabel(qpos: number, beatsPerBar = 4): string {
-  const bar = Math.floor(qpos / beatsPerBar) + 1;
-  const beat = (qpos % beatsPerBar) + 1;
-  return `bar ${bar}, beat ${Math.floor(beat * 100) / 100}`;
+type MeasureMap = { label: string; span: { start: string; end: string } }[];
+const qn = (x: string) => { const [n, d] = x.split("/"); return d ? Number(n) / Number(d) : Number(n); };
+
+/** "bar 3, beat 2" from the passage's measure map (handles pickups and any meter).
+ *  Beats are counted in quarter notes from the start of the bar. */
+export function positionLabel(qpos: number, measureMap?: MeasureMap): string {
+  if (measureMap && measureMap.length) {
+    const m = measureMap.find((x) => qpos >= qn(x.span.start) - 1e-9 && qpos < qn(x.span.end) - 1e-9)
+      ?? measureMap[measureMap.length - 1];
+    const beat = qpos - qn(m.span.start) + 1;
+    return `bar ${m.label}, beat ${Math.round(beat * 100) / 100}`;
+  }
+  const bar = Math.floor(qpos / 4) + 1;
+  return `bar ${bar}, beat ${Math.round(((qpos % 4) + 1) * 100) / 100}`;
 }

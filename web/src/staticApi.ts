@@ -55,9 +55,10 @@ const NEEDS_ENGINE = "This edit needs re-analysis by the local Python engine. Ru
 
 export const staticApi = {
   isStatic: true,
-  load: async () => clone((await current()).payload),
+  list: async () => [{ project_id: "synthetic-demo-01", title: "Synthetic eight-bar demonstration", revision: 0 }],
+  load: async (_pid?: string) => clone((await current()).payload),
 
-  edits: async (base: number, versionId: string, ops: Record<string, any>[]) => {
+  edits: async (_pid: string, base: number, versionId: string, ops: Record<string, any>[]) => {
     const s = await current();
     guard(s, base);
     const p = s.payload;
@@ -112,7 +113,7 @@ export const staticApi = {
     return save(s, "edit", `[${versionId}] ${done.join("; ")}`);
   },
 
-  replaceHarmony: async (base: number, sourceVersionId: string, span: { start: string; end: string }, symbol: string) => {
+  replaceHarmony: async (_pid: string, base: number, sourceVersionId: string, span: { start: string; end: string }, symbol: string) => {
     const s = await current();
     guard(s, base);
     if (sourceVersionId !== "A" || span.start !== "28" || span.end !== "32" || symbol !== "G7")
@@ -138,4 +139,7 @@ export const staticApi = {
     return clone((await snap()).initial);
   },
   exportUrl: () => "",
+  exportXmlUrl: () => "",
+  inspectImport: async () => { throw new ApiError(422, "import", "Import needs the local engine."); },
+  doImport: async () => { throw new ApiError(422, "import", "Import needs the local engine."); },
 };

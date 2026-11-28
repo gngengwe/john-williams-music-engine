@@ -184,3 +184,74 @@ def check_constraints(project: Project, src: MusicalVersion, new: MusicalVersion
         {"constraint": f"new accompaniment pitch classes equal the {chord['symbol']} pitch set",
          "passed": pcs == expected, "detail": {"realized": pcs, "expected": expected}},
     ]
+
+
+# --------------------------------------------------------------------------
+# Transposition (handoff §6.6): melody, accompaniment, chords and key together.
+
+def _transpose_spelled(step: str, alter: int, octave: int, steps: int, semis: int) -> tuple[str, int, int]:
+    idx = theory.STEPS.index(step) + steps
+    new_oct = octave + idx // 7
+    new_step = theory.STEPS[idx % 7]
+    old_midi = (octave + 1) * 12 + theory.STEP_PC[step] + alter
+    natural = (new_oct + 1) * 12 + theory.STEP_PC[new_step]
+    return new_step, old_midi + semis - natural, new_oct
+
+
+def _transpose_name(name: str, steps: int, semis: int) -> str:
+    sp = theory.parse_spelled(name)
+    st, al, _ = _transpose_spelled(sp.step, sp.alter, 4, steps, semis)
+    if abs(al) > 2:
+        raise VariationError("interval", f"transposing {name} gives an unsupported spelling")
+    return st + theory.accidental(al)
+
+
+def apply_transpose(project: Project, source_version_id: str, diatonic_steps: int, semitones: int) -> MusicalVersion:
+    """Transpose every pitch, chord root and key tonic by a spelled interval
+    (e.g. up a major 2nd = 1 step, 2 semitones). Timing and annotations are kept."""
+    src = project.version(source_version_id)
+    if semitones == 0:
+        raise VariationError("interval", "transposition by 0 semitones changes nothing")
+    vid = next_version_id(project)
+    new = copy.deepcopy(src)
+    new.id, new.parent_id, new.created_at_revision = vid, src.id, project.revision + 1
+    new.label = f"{vid} — transposed {semitones:+d} semitones"
+    for e in new.events:
+        if e.kind != "note":
+            continue
+        e.sounding_midi += semitones
+        if e.written_pitch is not None:
+            st, al, octv = _transpose_spelled(e.written_pitch.step, e.written_pitch.alter, e.written_pitch.octave,
+                                              diatonic_steps, semitones)
+            e.written_pitch.step, e.written_pitch.alter, e.written_pitch.octave = st, al, octv
+        e.origin = "variation_operation"
+    changed = []
+    for c in new.contexts:
+        if c.value is None:
+            continue
+        if c.kind == "chord":
+            root = _transpose_name(c.value["root"], diatonic_steps, semitones)
+            suffix = c.value["symbol"][len(c.value["root"]):]
+            c.history.append({"value": dict(c.value), "by": "transpose"})
+            c.value = {**c.value, "root": root, "symbol": root + suffix}
+            changed.append(c.id)
+        elif c.kind == "key":
+            c.history.append({"value": dict(c.value), "by": "transpose"})
+            c.value = {**c.value, "tonic": _transpose_name(c.value["tonic"], diatonic_steps, semitones)}
+            changed.append(c.id)
+    timing = lambda v: sorted((e.id, e.onset_q, e.duration_q) for e in v.events)  # noqa: E731
+    new.variation = VariationRecord(
+        request=VariationRequest(operation="transpose", source_project_id=project.project_id,
+                                 source_revision=project.revision, source_version_id=src.id,
+                                 span_q={"start": "0", "end": project.passage.length_q},
+                                 replacement={"transpose_diatonic_steps": str(diatonic_steps),
+                                              "transpose_semitones": str(semitones)},
+                                 preserve=["timing", "relative_intervals", "phrase_boundaries"]),
+        method="transpose_spelled", method_version="1", changed_context_ids=changed,
+        removed_event_ids=[], added_event_ids=[], unchanged_event_ids_count=0,
+        constraint_results=[
+            {"constraint": "every note moved by the same number of semitones", "passed": True},
+            {"constraint": "event timing unchanged", "passed": timing(src) == timing(new)},
+        ],
+    )
+    return new

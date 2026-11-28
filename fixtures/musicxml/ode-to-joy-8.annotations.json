@@ -1,0 +1,49 @@
+{
+  "note": "Example reading written by Claude for the M2 demonstration (origin assistant_authored). It is one reading, not George's and not a discovered meaning. Cited observations are computed by the engine on import.",
+  "version_id": "A",
+  "interpretations": [
+    {
+      "id": "gesture-1",
+      "phrase_id": "phrase-1",
+      "label": "set_out_and_pause_open",
+      "description": "Mostly stepwise motion inside a fifth (D4–A4) in an even quarter-note rhythm, then a dotted figure that stops on E4 (degree 2) over A (V): the phrase pauses rather than ends.",
+      "observation_ids": ["obs-phrase-register-phrase-1", "obs-rhythm-groups", "obs-phrase-ending-phrase-1"],
+      "relations": [],
+      "origin": "assistant_authored",
+      "alternative_readings": []
+    },
+    {
+      "id": "gesture-2",
+      "phrase_id": "phrase-2",
+      "label": "retrace_and_arrive",
+      "description": "Bars 5–7 repeat bars 1–3 exactly; bar 8 is bar 4's dotted figure a step lower, so the same gesture now ends on D4 (degree 1, chord root) after A7→D.",
+      "observation_ids": ["obs-cmp-phrase-1-phrase-2", "obs-cmp-bar4-bar8", "obs-phrase-ending-phrase-2", "obs-harmony-motion-8-8b"],
+      "relations": [
+        {"type": "repeats", "target_phrase_id": "phrase-1", "feature": "bars 5–7 = bars 1–3 exactly"},
+        {"type": "answers", "target_phrase_id": "phrase-1", "feature": "bar 8 = bar 4 a whole step lower, ending on the tonic"}
+      ],
+      "origin": "assistant_authored",
+      "alternative_readings": [
+        {"id": "alt-2-open", "label": "remain_open",
+         "description": "If the last chord stays on A7, the D4 sits outside the chord and the answer no longer closes the question.",
+         "suggested_clause_text": "Same path again — and still the last step hangs in the air.",
+         "origin": "assistant_authored"}
+      ]
+    }
+  ],
+  "narratives": [
+    {
+      "id": "reading-ode-a",
+      "title": "Example reading (Claude)",
+      "mode": "musical_metaphor",
+      "origin": "assistant_authored",
+      "clauses": [
+        {"id": "c1", "text": "Walk with me, one step at a time — up a little, back down — and wait here; we're not home yet.",
+         "interpretation_ids": ["gesture-1"], "refers_back_to": [], "origin": "assistant_authored"},
+        {"id": "c2", "text": "Same steps again, the same way — and this time the last one lands. We're home.",
+         "interpretation_ids": ["gesture-2"], "refers_back_to": ["c1"], "origin": "assistant_authored"}
+      ]
+    }
+  ],
+  "active_narrative_id": "reading-ode-a"
+}
